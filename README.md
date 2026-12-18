@@ -4,11 +4,11 @@
 Nanjing Tech University, Nanjing 211816, China<br>
 [zabc@njtech.edu.cn](mailto:zabc@njtech.edu.cn)
 
-Version 2.0.0 · Manuscript dated December 29, 2026 · [MIT license](LICENSE)
+Version 2.0.0 · Manuscript dated December 19, 2026 · [MIT license](LICENSE)
 
 [Paper](main.pdf) · [LaTeX source](main.tex) · [Exact certificates](verify_certificates.py) · [Lean scope](lean/LEAN_SCOPE.md) · [Citation](CITATION.cff)
 
-[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) · [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) · [Hexagon v1](https://hexagonmath.org/2612.03979v1)
+[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) · [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) · [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) · [Hexagon v1](https://hexagonmath.org/2612.03979v1)
 
 ## Main results
 
