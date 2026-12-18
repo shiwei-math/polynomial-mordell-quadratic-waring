@@ -1,0 +1,13 @@
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.py[cod]
+/lean/.lake/
+/lean/.tmp/
+/lean/.cache/
+/lean/audit/

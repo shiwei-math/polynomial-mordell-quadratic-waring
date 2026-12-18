@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using these results or the verification code."
+title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
+type: software
+authors:
+  - family-names: Chen
+    given-names: Shiwei
+    affiliation: "Nanjing Tech University, Nanjing 211816, China"
+    email: zabc@njtech.edu.cn
+    orcid: "https://orcid.org/0009-0001-2523-700X"
+date-released: "2026-12-18"
+license: MIT
+keywords:
+  - quadratic Waring problem
+  - integral lattices
+  - primitive embeddings
+  - Hermitian forms
+  - Pythagoras numbers
+  - sums of powers
+preferred-citation:
+  type: unpublished
+  title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
+  authors:
+    - family-names: Chen
+      given-names: Shiwei
+      affiliation: "Nanjing Tech University, Nanjing 211816, China"
+      email: zabc@njtech.edu.cn
+      orcid: "https://orcid.org/0009-0001-2523-700X"
+  year: 2026
+  month: 12
+  notes: "Preprint, December 18, 2026."
