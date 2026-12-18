@@ -1,18 +1,21 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying preprint when using these results or the verification code."
-title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
+title: "The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders"
 type: software
+version: "2.0.0"
+repository-code: "https://github.com/shiwei-math/polynomial-mordell-quadratic-waring"
 authors:
   - family-names: Chen
     given-names: Shiwei
     affiliation: "Nanjing Tech University, Nanjing 211816, China"
     email: zabc@njtech.edu.cn
     orcid: "https://orcid.org/0009-0001-2523-700X"
-date-released: "2026-12-18"
+date-released: "2026-12-29"
 license: MIT
-doi: "10.5281/zenodo.25392547"
+doi: "10.5281/zenodo.25392546"
 keywords:
   - quadratic Waring problem
+  - totally real orders
   - integral lattices
   - primitive embeddings
   - Hermitian forms
@@ -20,7 +23,7 @@ keywords:
   - sums of powers
 preferred-citation:
   type: unpublished
-  title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
+  title: "The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders"
   authors:
     - family-names: Chen
       given-names: Shiwei
@@ -29,4 +32,15 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0001-2523-700X"
   year: 2026
   month: 12
-  notes: "Preprint, December 18, 2026."
+  version: "2.0.0"
+  notes: "Preprint, December 29, 2026. The Zenodo concept DOI covers all versions."
+references:
+  - type: unpublished
+    title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
+    authors:
+      - family-names: Chen
+        given-names: Shiwei
+    year: 2026
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25392547"
+    scope: "Earlier version superseded by this preprint."

@@ -1,172 +1,220 @@
-# Quadratic Waring bounds, primitive lattice embeddings, and higher even powers
+# The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25392547.svg)](https://doi.org/10.5281/zenodo.25392547)
-
-- **Archival Zenodo DOI:** [10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547)
-
-[Shiwei Chen](https://orcid.org/0009-0001-2523-700X)
-
-Nanjing Tech University, Nanjing 211816, China
-
+[Shiwei Chen](https://orcid.org/0009-0001-2523-700X)<br>
+Nanjing Tech University, Nanjing 211816, China<br>
 [zabc@njtech.edu.cn](mailto:zabc@njtech.edu.cn)
 
-Preprint dated December 18, 2026
+Version 2.0.0 · Manuscript dated December 29, 2026 · [MIT license](LICENSE)
 
-[Paper](main.pdf) | [LaTeX source](main.tex) | [Lean proofs](lean/LEAN_SCOPE.md) | [Exact certificates](verify_certificates.py)
+[Paper](main.pdf) · [LaTeX source](main.tex) · [Exact certificates](verify_certificates.py) · [Lean scope](lean/LEAN_SCOPE.md) · [Citation](CITATION.cff)
 
-For every integral matrix $A$ with $d\ge1$ columns there is an integral
-matrix $B$ with the same Gram and at most $4096d^2 L_d$ rows, where
-$L_d=\lceil\log_2(2d)\rceil$. Equivalently,
+[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) · [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) · [Hexagon v1](https://hexagonmath.org/2612.03979v1)
 
-$$g_{\mathbb Z}(d)\le4096d^2 L_d.$$
+## Main results
 
-This bound concerns quadratic forms that already have a representation
-by integral linear squares. The classical assertion of $d+3$ squares
-for all positive definite integral forms fails in rank six.
+**COMPLETE PROOF** in the manuscript. The Lean certificate covers the
+specific upper bounds and consequences listed below.
 
-## Results
+### The quadratic Waring function
 
-**COMPLETE PROOF** in the manuscript for Theorems 1 through 4.
+For an integral matrix $A$ with $d$ columns and any number of rows, let
+the length of $A^{\mathsf T}A$ be the least number of rows of an integral
+matrix $B$ with $B^{\mathsf T}B=A^{\mathsf T}A$. Write $g_{\mathbb Z}(d)$
+for the maximum length and $L_d=\lceil\log_2(2d)\rceil$.
+Theorem 1 gives
 
-- **Theorem 1** bounds the row count by the actual column rank.
-  Let $R$ be a ring with involution whose additive group is free of
-  rank $e$, and let $X$ be a finitely generated right $R$-module, torsion-free over the
-  integers and rationally free of rank $d$. Any given sum
-  $\sum_i f_i(x)^*f_i(y)$ of Hermitian squares of $R$-linear forms
-  on $X$ can be rewritten with at most $4096(ed)^2 L_{ed}$ forms
-  in their additive span, simultaneously for all $x,y$.
-  For a totally real order the Pythagoras number is at most
-  $4096e^2 L_e$.
-- **Theorem 2** embeds a rank-$d$ integral lattice primitively into
-  $\mathbb Z^H$ when the projected shortest dual basis has squared
-  pivots at most $1/T$. Squared minimum at least $d^2T$ suffices.
-  Every integral positive semidefinite matrix $G$ of rank $d$,
-  including a singular matrix, has $sG=B^{\mathsf T}B$ with at most
-  $H$ rows for integers $s\ge dT$. The first failing rank satisfies
-  $\phi(s)>\sqrt{s/L_s}/64$.
-- **Theorem 3** gives split Hermitian representations for projective
-  modules over totally real, CM and totally definite quaternion orders.
-  It requires integral pairings, positivity at each infinite place,
-  a diagonal congruence and one of two size conditions. It also gives
-  primitive embeddings into $10d+H$ orthogonal copies of a fixed
-  scale-one integral lattice under an explicit minimum or scaling
-  condition. An even target requires an even source.
-- **Theorem 4** constructs unique binary decompositions using powers
-  of $4+\sqrt{15}$. For every fixed $d\ge2$ and even $m\ge4$, the
-  greatest minimum number of integral linear $m$-th powers at height
-  at most $H$ has order $\log(2H)$. The estimate holds for both
-  the pure coefficients and the full coefficient height.
+$$
+\frac{d^2}{12845056(\log_2 d)^2}<g_{\mathbb Z}(d)
+\le 4096d^2 L_d,\qquad
+\lim_{d\to\infty}\frac{\log g_{\mathbb Z}(d)}{\log d}=2.
+$$
 
-The parameters for Theorem 2 and the underlying construction in
-Theorem 3 are as follows.
+The upper bound holds for $d\ge1$ and can use the actual rank.
+The displayed lower bound holds for $d\ge4^{1024}$. It rules out
+the linear growth suggested in [MathOverflow 220770](https://mathoverflow.net/questions/220770).
+Pair incidences distinguish the constructed Grams. The trace controls
+the entrywise absolute sum of **every** signed integral factor, including
+those with cancellations. The restriction to representable Grams matters.
+The classical assertion for all positive definite integral forms already
+fails for $E_6$.
 
-| Choice | $M$ | $T$ | $H$ |
+**OPEN**. The bounds differ by a factor of order $(\log d)^3$.
+Whether $g_{\mathbb Z}(d)=\Theta(d^2)$ remains open.
+
+### Extremal Pythagoras numbers
+
+For an order $R$ in a totally real field of degree $e$, let $g_R(r)$
+measure sums of squares of linear forms in $r$ free variables.
+Then $P(R)=g_R(1)$. Let $B(r,e)$ be the largest minimal length of a
+polynomial that is a sum of squares of integral bilinear forms in two
+groups of $r$ and $e$ variables. We have
+
+$$
+g_R(r)\le B(r,e)\le g_{\mathbb Z}(re),\qquad B(1,e)=g_{\mathbb Z}(e).
+$$
+
+Theorem 2 attains the first inequality in every degree. For $e\ge2$
+there is one sequence of cyclic totally real fields of degree $e$
+with pairwise coprime squarefree conductors such that for every fixed
+$r$, eventually $g_{\mathcal O_K}(r)=B(r,e)$. This holds simultaneously
+for any fixed finite list of arities. In a fixed field the orders
+$\mathbb Z+m\mathcal O_K$ attain the same equality for all sufficiently
+large $m$ at each fixed $r$.
+
+Thus the maximum of $P(\mathcal O_K)$ over totally real fields of
+degree $e$ is $g_{\mathbb Z}(e)$, with growth exponent two. The maxima
+in degrees five and six are 8 and 10. Individual fields may have smaller
+values. The argument concerns free variables and makes no assertion of
+equality with the general lattice invariant $G_R(r)$ or of
+$B(r,e)=g_{\mathbb Z}(re)$ in general. Universal rank is a separate question.
+
+Appendix A gives an independent lower bound by sublattice packing.
+For all totally real orders of degree at most $E$, the bounds
+$c_Ed^2/L_d^2\le g_R(d)\le4096(Ed)^2L_{Ed}$ hold uniformly.
+The hard integral input may depend on $R$.
+
+## Changes from version 1
+
+The earlier manuscript was *Quadratic Waring bounds, primitive lattice
+embeddings, and higher even powers*. This version retains its four main
+theorems. The section and theorem numbers in the unchanged Lean guide
+refer to that earlier text.
+
+| Version 1 | Version 2 | Scope |
+| --- | --- | --- |
+| Theorem 1 | Theorem 1 and Proposition 7.1 | Integer compression by rank and ordered Hermitian pairings in the additive span on rationally free modules. Theorem 1 adds the length lower bound and the exponent. |
+| Order bound in Theorem 1 | Theorem 2 and Appendix A | Sharp degree maximum, cyclic realizations, specialization in fixed fields and uniform lower bounds. |
+| Theorem 2 | Theorem 3 | Both original parameter choices and the strict Conway–Sloane bound remain. A shorter pivot improves the thresholds for a fixed row count. |
+| Section 4 | Section 6 | The unimodular examples and kernel bound are retained. The new arguments distinguish a restriction on rounding from nonrepresentability. |
+| Theorem 3 | Theorem 4 | Split Hermitian representations on projective modules and primitive embeddings into orthogonal copies of a fixed lattice, under the stated size and congruence hypotheses. |
+| Theorem 4 | Theorem 5 | Unique binary decompositions from powers of $4+\sqrt{15}$. For fixed $d\ge2$ and even $m\ge4$ the largest length at height at most $H$ is $\Theta_{m,d}(\log(2H))$ for both height conventions. |
+
+For a projected shortest basis of the dual, squared pivots at most
+$1/T$ suffice for a primitive embedding in $\mathbb Z^H$.
+Squared minimum at least $d^2T$ suffices. For an integral positive
+semidefinite Gram $G$ of rank $d$, any integer $s\ge dT$ gives an
+integral factor of $sG$ with primitive column image, even for singular $G$.
+
+| Parameters | $M$ | $T$ | $H$ |
 | --- | --- | --- | --- |
 | Small threshold | $4096dL_d$ | $M$ | $64dL_d$ |
-| Linear dimension, integer $t\ge1$ | $4096td$ | $M B_0^2$ | $5(t+2)d$ |
+| Original linear dimension, $t\ge1$ | $4096td$ | $MB_0^2$ | $5(t+2)d$ |
+| Shorter pivot, $t\ge2$ | $2^{20}(t+5)d$ | $MB_1^2$ | $(t+5)d$ |
 
-Here $B_0=\lceil(4Md)^{1/(2t)}\rceil$. For example, $t=2$ gives
-$20d$ rows at a quartic squared-minimum threshold.
+Here $t$ is integral, $B_0=\lceil(4Md)^{1/(2t)}\rceil$ and
+$B_1=\max(4,B_0)$ using the corresponding row's $M$.
+The small threshold gives $\phi(s)>\sqrt{s/L_s}/64$.
+At $20d$ rows the original choice $t=2$ gives quartic minimum
+and cubic multiplier. The shorter pivot with $t=15$ gives sufficient
+thresholds $Cd^{3+2/15}$ and $Cd^{2+2/15}$, respectively.
 
-**CONDITIONAL COROLLARY** for the rounding algorithm. Section 2.3 gives a
-deterministic polynomial bit bound with the projected basis and
-four-square witnesses supplied, for the first choice or fixed $t$.
+**COUNTEREXAMPLE** to unrestricted representation at small thresholds.
+In arbitrarily large ranks there are integral lattices with squared
+minimum $\gg d^2\log d$ admitting no integral square representation.
+For a uniform sufficient minimum $Cd^{2+\alpha}$ in $\lfloor c_0d\rfloor$
+rows with $c_0>1$, one needs $\alpha\ge1/(2(c_0-1))$. These examples
+carry no prescribed common multiplier and give no upper bound on $\phi(s)$.
 
-**COUNTEREXAMPLE** to bounded length in higher degree. Theorem 4
-allows arbitrarily many summands even with just two variables.
-Section 4 separately gives limitations on the dual estimate and
-on pivots with bounded relation lengths.
+**NECESSARY SIEVE** for the particular rounding method. Proposition 6.3
+assumes bounded accumulated cost and a shift budget based on the largest
+available earlier pivot. Its restriction on the multiplier depends on
+these hypotheses.
 
-**OPEN** here are $g_{\mathbb Z}(d)=O(d^2)$, a lower bound of order
-$\sqrt{s}$ for $\phi(s)$, and polynomial-time preprocessing from a
-general Gram matrix. The comparisons in the paper make no claim of
-historical priority.
+**CONDITIONAL COROLLARY** for bit complexity. Section 3.3 gives a
+deterministic polynomial bound for the original parameter choices
+given the projected basis and four-square witnesses, with $t$ fixed
+in the linear case. Polynomial-time preprocessing remains open here.
 
-## Exact arithmetic
+## Exact certificates
 
-Use Python 3.10 or later. The program takes no input files and uses
-only the standard library. Run from this directory.
+Run from this directory with Python 3.10 or later. All inputs are
+embedded and the program uses only the standard library.
 
 ~~~sh
 python -B verify_certificates.py
 ~~~
 
-All 29 groups finish before the program prints its case table.
-The checks use integers, rational numbers, finite fields and quadratic
-orders. They test finite instances of the proofs.
+**NECESSARY SIEVE** for the analytic arguments. The program checks
+finite cases in integer, rational, finite-field and cyclotomic arithmetic.
+It prints all 59 groups only after the assertions pass. This includes all
+29 original groups and 30 additional groups.
 
-| Sections | Checks |
+| Paper | Selected checks |
 | --- | --- |
-| 2 | 4,635 parameter cases, 4,000 rank comparisons, radix boundaries, wide pivots, and two implementations of the inverse-trace calculation |
-| 2.3 | A three-dimensional input with 44 output rows, 41 error axes and one strictly non-nearest choice in 37 decisions |
-| 3 | Singular pullbacks of ranks two and three, equality in the trace bound, and a descent through ranks 7, 3, 1, 0 |
-| 4 | 508 kernel determinants, 624 nonzero residues and 120 incidences in a small self-dual code construction |
-| 5 and 6 | Ordered quaternion products, four signed lifts, a nonprincipal ideal over $\mathbb Z[\sqrt{-5}]$, and diagonal obstructions |
-| 7 | Congruences for an odd binary target and roots in $E_8$, then two full lifts modulo six with 40 output axes each |
-| 8 | 20 families of powers, quartic moment collisions, exhaustive decompositions for 127 quartic and 31 sextic subsets, and integer support reductions |
+| Section 2 | Truncated moments, 28,673 intersection sizes, 14,337 near copies, clique multiplicities and exhaustive signed factors on three trace spheres |
+| Sections 3–4 | 4,635 original parameter cases, 4,000 rank comparisons, 7,210 shorter-pivot parameter cases, 54,081 parity trials, two complete rounding examples, singular pullbacks and rank descent |
+| Section 5 | Fixed-field examples and direct Gauss sums in degrees 3, 4 and 6. Independent Jacobi sums and period trace forms in degrees 4, 6, 8, 9 and 12 include 48 degree-nine valuations that distinguish an index from its inverse |
+| Section 5 and Appendix A | 1,511 Fourier systems, the collapsed-phase obstruction, tensor minima, half-integral trace costs and visible bilinear coefficients |
+| Section 6 | Kernel determinants, code incidences, 717 integral matrices in an operator ball, even diagonals and strict volume gaps |
+| Sections 7–9 | Ordered quaternion products, a nonprincipal ideal, diagonal obstructions and two full lifts modulo six |
+| Section 10 | Unit powers, quartic moment collisions, exhaustive decompositions for 127 quartic and 31 sextic subsets, integer support reduction |
 
-The three failure checks produce no case table.
+The failure cases produce no case table.
 
-| Command | Exit | Reason |
+| Command | Exit | Expected check |
 | --- | --- | --- |
-| `python -B -O verify_certificates.py` | 1 | The guard rejects disabled assertions |
-| `python -B verify_certificates.py --mutate` | 1 | Changing the first pivot entry from 1 to 2 increases the first Gram diagonal by 3 |
-| `python -B verify_certificates.py --unknown` | 2 | The command-line parser rejects the option |
+| `python -O verify_certificates.py` | 1 | Disabled assertions |
+| `python -B verify_certificates.py --mutate` | 1 | Corrupted primitive pivot changes the Gram |
+| `python -B verify_certificates.py --unknown` | 2 | Unrecognized option |
+| `python -B verify_certificates.py --mutate-gram` | 1 | Lost clique at fixed trace |
+| `python -B verify_certificates.py --mutate-gauss` | 1 | Wrong conjugate exponent at conductor 65 |
+| `python -B verify_certificates.py --mutate-inverse` | 1 | Degree-nine Jacobi valuation 5 versus a corrupted prediction of 2 |
 
 ## Lean formalization
 
-[Scope and build instructions](lean/LEAN_SCOPE.md) |
-[Specification](lean/MordellWaring/Spec.lean) |
-[Main theorems](lean/MordellWaring/Main.lean) |
-[Axiom checks](lean/MordellWaring/CheckAxioms.lean)
+[Scope and build instructions](lean/LEAN_SCOPE.md) · [Specification](lean/MordellWaring/Spec.lean) · [Main declarations](lean/MordellWaring/Main.lean) · [Axiom checks](lean/MordellWaring/CheckAxioms.lean)
 
-Lean 4.34.1 and Mathlib `v4.34.1` are pinned. The specification has SHA-256
+The 29 Lean source files, build configuration and [specification lock](lean/SPEC.lock)
+are unchanged from version 1. Lean 4.34.1 and Mathlib `v4.34.1` check
+
+- the upper bound $4096d^2L_d$ in Theorem 1 and the actual-rank version,
+- the two original choices in Theorem 3, including $20d$ rows at
+  quartic squared minimum and cubic multiplier,
+- the strict lower bound $\phi(s)>\sqrt{s/L_s}/64$,
+- the matrix, scalar and module compression results described in the Lean guide.
+
+The length lower bounds, exponent, Theorem 2, the shorter pivots and
+their improved thresholds, Section 6 and Appendix A have analytic
+proofs with exact finite checks. They lie outside the Lean certificate,
+as do the bit bound, Theorems 4 and 5, and the numerical examples.
+
+The SHA-256 recorded in `lean/SPEC.lock` for `MordellWaring/Spec.lean` is
 
 ~~~text
 037f4ca23b71d54d773c02d66b0fa5d8afb93a2e072d83bdf77b37d85ae9581f
 ~~~
 
-The four main declarations in `MordellWaring` are `mordell_waring_poly`,
-`short_dual_primitive_embedding`, `large_minimum_and_scaling_embedding`
-and `order_pythagoras_poly`. Additional declarations cover module
-pairings, the image of a singular factor and the least-value bounds.
-The Lean files contain no `sorry`. The four axiom reports list
-`[propext, Classical.choice, Quot.sound]`. The certificate includes the
-matrix and scalar bounds of Theorems 1 and 2 and the separate module
-and rank statements described in the Lean scope. The proofs are
-noncomputable. The algorithmic and bit-complexity claims in Section 2.3,
-numerical examples and Sections 4, 6, 7 and 8 lie outside it.
+The SHA-256 of the lock file itself is
+`d6b36e143902477e0affad6e1e97a4ab63380a4c22863846074cbf44d2abe741`.
 
-On Windows use an ASCII-only project path with Git and Elan installed.
-From the `lean` directory run the following command in PowerShell.
+The four principal declarations are `mordell_waring_poly`,
+`short_dual_primitive_embedding`, `large_minimum_and_scaling_embedding`
+and `order_pythagoras_poly`. The recorded axiom reports list only
+`propext`, `Classical.choice` and `Quot.sound`.
+To reproduce the original build on Windows, copy the Lean distribution
+to an ASCII-only path with Git and Elan installed. In that copy run
 
 ~~~powershell
 .\Build.ps1
 ~~~
 
-The script uses `ELAN_HOME` or `$HOME/.elan` by default and accepts
-`-ElanHome` for other installations. It gets the Mathlib cache,
-builds the project, checks the locked statements and axiom reports,
-and runs both the ordinary and fresh kernel replays. Local build
-outputs and logs are excluded from the distribution.
+The script obtains the Mathlib cache, builds the project, checks the
+locked statements and axiom reports, and runs the ordinary and fresh
+kernel replays.
 
 ## Paper and integrity
 
-The paper uses `amsart` and an inline bibliography. Rebuild with
-
-~~~sh
-tectonic main.tex
-~~~
-
-[SHA256SUMS.txt](SHA256SUMS.txt) covers every other top-level
-distribution file, including the Git attributes and ignore rules, and all
-files under `lean/`. The [specification lock](lean/SPEC.lock) also
-pins the statement file separately. Verify the supplied bytes before
-rebuilding, as PDF creation metadata can change.
+[SHA256SUMS.txt](SHA256SUMS.txt) covers every other tracked file,
+including the Git attributes, ignore rules and all files in `lean/`.
+Check the supplied bytes before rebuilding because PDF creation
+metadata can change.
 
 ~~~sh
 sha256sum -c SHA256SUMS.txt
 ~~~
 
-See [CITATION.cff](CITATION.cff) for citation metadata and
-[LICENSE](LICENSE) for the MIT license.
+The manuscript uses `amsart` and an inline bibliography. Rebuild it with
+
+~~~sh
+tectonic main.tex
+~~~

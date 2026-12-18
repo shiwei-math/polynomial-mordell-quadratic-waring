@@ -1,15 +1,16 @@
-"""Exact finite certificates for quadratic Waring bounds and higher even powers.
+"""Exact finite certificates for quadratic Waring and extremal Pythagoras numbers.
 
 Python 3.10 or later. All inputs are embedded. Matrix entries are integers or
-fractions. The two embedding routines take compatible bases as input and
+fractions. The embedding routines take compatible bases as input and
 check every Schur complement and inverse trace. No shortest-vector oracle
 or floating-point linear algebra is used.
 """
 import argparse
 import sys
+from collections import Counter
 from fractions import Fraction as Q
-from itertools import product
-from math import comb, gcd, isqrt, prod
+from itertools import combinations, combinations_with_replacement, product
+from math import comb, factorial, gcd, isqrt, prod
 
 if not __debug__:
     print("GUARD: assertions disabled", file=sys.stderr)
@@ -1519,10 +1520,1288 @@ def check_diagonal():
     return f"Gaussian_norms={count} odd_scales_rejected=3"
 
 
+# Recovery of cliques and comparison with all signed factors.
+def forward_check(deg_x, deg_y, f):
+    """Nonnegative Newton coefficients for a polynomial in two nonnegative
+    integer variables. Check a redundant (vanishing) difference in each.
+    """
+    table = [[f(i, j) for j in range(deg_y + 2)] for i in range(deg_x + 2)]
+    for a in range(deg_x + 2):
+        row = table[0]
+        for b in range(deg_y + 2):
+            if a > deg_x or b > deg_y:
+                assert row[0] == 0
+            else:
+                assert row[0] >= 0, (a, b, row[0])
+            row = [z-y for y, z in zip(row, row[1:])]
+        table = [[z-y for y, z in zip(first, second)]
+                 for first, second in zip(table, table[1:])]
+
+
+def universal_bounds():
+    # d = 4^t, s = 7t. Only integer powers and polynomial inequalities.
+    T = 1024
+    d, s = 4**T, 7*T
+    assert s**64 <= 2**T and (T+1)**64 <= 2*T**64
+    assert d >= 512*T*s and (T+1)**2 <= 4*T*T
+    # Bound the two possible exponents Z for r >= 3.
+    # y is s-2r (small intersections) or s-r (cross edges).
+    forward_check(2, 1, lambda x, y:
+                  (2*(x+3)+y+8)*(x+1) - 4*comb(x+3, 2))
+    forward_check(2, 1, lambda x, y:
+                  (x+3+y+8)*(x+1) - (x+3)**2)
+    # x=t-T, y=r-3. Tail on the base-two log scale multiplied by 32.
+    forward_check(1, 1, lambda x, y:
+                  (4*(x+T)-64)*(y+1) - (x+T)*(y+3))
+    assert T >= 8 and 2**(T//8)-1 >= 1
+    # Union bound for duplicates and for the first type of extra clique.
+    forward_check(2, 0, lambda x, y:
+                  127*7*(x+T)**2 - 64*9*(x+T))
+    forward_check(2, 0, lambda x, y:
+                  63*comb(7*(x+T), 2) - 64*(2+14*(x+T)**2+(x+T)))
+    # In the second case y=b-1; (b-1)(4t-b) >= 0 for b <= 7t/2.
+    forward_check(1, 2, lambda x, y:
+                  (7*(x+T)-(1+y))*(1+y) - (4+2*(1+y))*(x+T)
+                  - (x+T-1)*(1+y) - y*(4*(x+T)-(1+y)))
+    forward_check(1, 1, lambda x, y:
+                  8*(x+T-1)*(y+1) - 16 - 5*(x+T)*(y+1))
+    # Bound 2*2^-t + sum_b 2^(-tb/2) at the left endpoint.
+    v = 2**(T//2)
+    assert 4*(v-1) + 2*v*v < v*v*(v-1)
+    # Short signed factors. m >= d^2/(256 s^2) and ms >= 2td.
+    m = d*d // (128*s*s)
+    assert d*d >= 256*s*s and 256*m*s*s >= d*d and m*s >= 2*T*d
+    assert d >= 256*s and 6*2*16 < 256 and 4*T <= s
+    assert 4*(1 << 16)*49 == 12845056
+    return T, 2*T, s, 7, 128, 256, 12845056
+
+
+def clique_controls(mutate_gram):
+    # Exhaust both clean cases and false cliques. The trace is held fixed
+    # when the optional mutation corrupts one off-diagonal support bit.
+    d, s, m = 6, 3, 3
+    sets = tuple(combinations(range(d), s))
+    pairs = tuple(set(combinations(S, 2)) for S in sets)
+    grams = set()
+    ambiguous = good = 0
+    for indices in combinations(range(len(sets)), m):
+        edges = set().union(*(pairs[i] for i in indices))
+        recovered = {i for i, E in enumerate(pairs) if E <= edges}
+        assert set(indices) <= recovered
+        if len(recovered) > m:
+            ambiguous += 1
+            continue
+        G = {(a, b): int(a == b) + sum(a in sets[i] and b in sets[i]
+                                      for i in indices)
+             for a in range(d) for b in range(a, d)}
+        if mutate_gram and not good:
+            G[min(edges)] = 0
+        assert sum(G[a, a] for a in range(d)) == d + m*s
+        decoded = {i for i, E in enumerate(pairs) if all(G[e] > 0 for e in E)}
+        assert decoded == set(indices), "Gram lost a planted clique at fixed trace"
+        grams.add(tuple(G.values()))
+        good += 1
+    assert len(grams) == good
+    return len(sets), good+ambiguous, good, ambiguous, len(grams)
+
+
+def moments_and_signs():
+    # Compare explicit summation with hypergeometric sums including truncation.
+    cases = visits = total = 0
+    for s in range(3, 7):
+        d = 2*s
+        for a in [0] + list(range(s//2+1, s)):
+            L = a or s//2
+            F = (set(product(range(a), range(a, s))) if a else
+                 set(combinations(range(s), 2)))
+            direct = 0
+            for Y in combinations(range(d), s):
+                visits += 1
+                z = sum(i in Y and j in Y for i, j in F)
+                direct += 1 << (z if sum(i < s for i in Y) <= L else 0)
+            formula = 0
+            for i in range(a+1):
+                for j in range(s-a+1):
+                    z = i*j if a else comb(i+j, 2)
+                    mult = comb(a, i)*comb(s-a, j)*comb(d-s, s-i-j)
+                    formula += mult << (z if i+j <= L else 0)
+            assert direct == formula
+            total += direct
+            cases += 1
+    signed = 0
+    for n in range(1, 5):
+        xs = [x for x in product(range(-2, 3), repeat=n)
+              if sum(z*z for z in x) <= 5]
+        assert all(sum(abs(z) for z in x) <= 5 for x in xs)
+        assert len(xs) <= 2**5 * comb(n+5, 5)
+        signed += len(xs)
+    return cases, visits, total, signed
+
+
+# Lattice alphabets, specialization, cyclotomic identities and shorter pivots.
+PAIR_DEGREES = tuple(range(2, 25))
+PHASE_CASES = ((3, 31), (4, 65), (6, 157))
+BASES = (4, 5, 8, 9)
+
+def count_control():
+    letters = ((0, 0), (1, 1), (1, -1), (2, 0))
+    # D maps the lattice coordinates below into a parity lattice.
+    rows = [(i, ((x+y)//2, (x-y)//2)) for i in range(4) for x, y in letters]
+    def transform(v):
+        return v[0]+v[1], v[0]-v[1]
+    assert sum(sum(a*a for a in transform(v)) for _, v in rows) == 32
+    distinct = set()
+    for choices in product(range(4), repeat=4):
+        col = [int(k % 4 == choices[i]) for k, (i, _) in enumerate(rows)]
+        assert sum(t*t for t in col) == 4
+        cross = tuple(transform(tuple(sum(col[k]*v[j] for k, (i, v) in enumerate(rows)
+                                          if i == slot) for j in range(2))) for slot in range(4))
+        assert cross == tuple(letters[j] for j in choices)
+        distinct.add(cross)
+    assert len(distinct) == 256
+    cols = [c for c in product(range(-2, 3), repeat=4) if sum(a*a for a in c) == 4]
+    assert len(cols) == 24 and all(sum(map(abs, c)) <= 4 for c in cols)
+    u = 1740
+    assert u*u < 2**u and (2**(u//16))*comb(u+u//16, u//16) <= 2**(u//2)
+    assert 34*3 < 2**7 and 12*2**(288*(4+2)) < 2**u
+    return len(distinct), len(cols), u-1728
+
+
+def segre_control():
+    active = [(i, j) for i, j in product(range(4), repeat=2) if i//2 == j//2]
+    fibers = {}
+    for a, (i, j) in enumerate(active):
+        for b, (k, l) in enumerate(active[:a+1]):
+            key = tuple(sorted((i, k))), tuple(sorted((j, l)))
+            fibers.setdefault(key, []).append((a, b))
+    assert sorted(map(len, fibers.values())) == [1]*32 + [2]*2
+    cross = 0
+    for pairs in fibers.values():
+        for a, b in pairs:
+            i, j = active[a]
+            k, l = active[b]
+            if i//2 != k//2:
+                cross += 1
+                assert len(pairs) == 1
+            if i == k or j == l:
+                assert len(pairs) == 1
+    assert cross == 16
+    return sum(map(len, fibers.values())), len(fibers), cross
+
+
+def order_control():
+    # 1 + 7 (m sqrt(2) - floor(m sqrt(2)))^2. Write candidates a+b*m*sqrt(2).
+    for m in range(16, 272):
+        f = isqrt(2*m*m)
+        const = 1 + 7*(f*f+2*m*m)
+        cross = -7*f
+        possible = []
+        for q in range(1+const//(2*m*m)):
+            aa = const - 2*m*m*q
+            if aa*q >= cross*cross:
+                possible.append(q)
+                assert aa+2*f*cross+f*f*q == 1 and cross+f*q == 0
+        assert possible == [7], "the specialized quadratic data did not recover diag(1,7)"
+    assert all(sum(t*t for t in row) != 7 for row in product(range(-2, 3), repeat=3))
+    assert 1+1+1+2**2 == 7
+    return 256, possible[0], 5
+
+
+def primes_of(n):
+    out = []
+    p = 2
+    while p*p <= n:
+        if n % p == 0:
+            out.append(p)
+            n //= p
+            assert n % p != 0, "conductor must be squarefree"
+        p += 1
+    if n > 1:
+        out.append(n)
+    return out
+
+
+def trim(a):
+    while a and not a[-1]:
+        a.pop()
+    return a
+
+
+def divide(a, b):
+    assert b[-1] == 1
+    a = trim(list(a))
+    q = [0]*max(0, len(a)-len(b)+1)
+    while len(a) >= len(b):
+        k = len(a)-len(b)
+        q[k] = a[-1]
+        for i, c in enumerate(b):
+            a[k+i] -= q[k]*c
+        trim(a)
+    return trim(q), a
+
+
+def cyclotomic(n):
+    table = {}
+    for d in range(1, n+1):
+        if n % d:
+            continue
+        poly = [-1]+[0]*(d-1)+[1]
+        for t, factor in table.items():
+            if d % t == 0:
+                poly, remainder = divide(poly, factor)
+                assert not remainder
+        table[d] = poly
+    return table[n]
+
+
+class Cyclo:
+    def __init__(self, n):
+        self.n = n
+        self.mod = cyclotomic(n)
+
+    def monomials(self, terms):
+        a = [0]*self.n
+        for power, coeff in terms:
+            a[power % self.n] += coeff
+        return divide(a, self.mod)[1]
+
+    def mul(self, a, b):
+        c = [0]*(len(a)+len(b))
+        for k, x in enumerate(a):
+            if x:
+                for j, y in enumerate(b):
+                    c[k+j] += x*y
+        return divide(c, self.mod)[1]
+
+    def power(self, a, e):
+        u = [1]
+        for _ in range(e):
+            u = self.mul(u, a)
+        return u
+
+
+def gauss_control(mutate):
+    # alpha = 1 + 2e*zeta_e in each of the imaginary quadratic cyclotomic fields.
+    identities = crt_pairs = local_checks = leading = 0
+    for e, n in PHASE_CASES:
+        assert n == 1+2*e*{3:-1, 4:0, 6:1}[e]+4*e*e and n % (2*e) == 1
+        factors = primes_of(n)
+        assert prod(factors) == n
+        logs = {}
+        for p in factors:
+            root = (-pow(2*e, -1, p)) % p
+            logs[p] = {pow(root, k, p):k for k in range(e)}
+            assert len(logs[p]) == e and pow(root, e, p) == 1
+            for a in range(1, e):
+                if gcd(a, e) != 1:
+                    continue
+                for h in range(1, e):
+                    k = ((h*pow(a, -1, e)) % e)*((p-1)//e)
+                    weights = [pow(x, -k, p) for x in range(1, p)]
+                    for l in range(k+1):
+                        coeff = sum(w*comb(x, l) for x, w in enumerate(weights, 1)) % p
+                        assert (coeff != 0) == (l == k), "wrong first Gauss-sum coefficient"
+                        local_checks += 1
+                    leading += 1
+        cls = {x:sum(logs[p][pow(x, -(p-1)//e, p)] for p in factors) % e
+               for x in range(1, n) if gcd(n, x) == 1}
+        assert cls[n-1] == 0
+        assert all(sum(v == i for v in cls.values())*e == len(cls) for i in range(e))
+        rn = Cyclo(n)
+        tot = rn.monomials((x, 1) for x in cls)
+        assert tot == [(-1)**len(factors)]
+        for i in range(e):
+            for j in range(e):
+                corr = rn.monomials((x-y, 1) for x in cls for y in cls
+                                    if (cls[y]-cls[x]) % e == (j-i) % e)
+                assert corr == [n*int(i == j)+(1-n)//e], "period autocorrelation"
+                crt_pairs += 1
+        r = Cyclo(e*n)
+        alpha = r.monomials([(0, 1), (n, 2*e)])
+        bar = r.monomials([(0, 1), (-n, 2*e)])
+        assert r.mul(alpha, bar) == [n]
+        for h in range(1, e):
+            tau = r.monomials((e*x+n*h*v, 1) for x, v in cls.items())
+            conjugate = r.monomials((-e*x-n*h*v, 1) for x, v in cls.items())
+            assert r.mul(tau, conjugate) == [n], "Gauss norm"
+            lhs = r.power(tau, e)
+            exponent = e-h if mutate and (e, h) == (4, 1) else h
+            rhs = r.mul(r.power(alpha, exponent), r.power(bar, e-exponent))
+            units = (r.monomials([(n*j, sign)]) for j in range(e) for sign in (1, -1))
+            assert any(r.mul(rhs, unit) == lhs for unit in units), \
+                f"GAUSS: wrong conjugate-ideal exponent in Gauss factorization, e={e}, h={h}, N={n}"
+            identities += 1
+    assert identities == 10 and crt_pairs == 61 and leading == 26
+    assert local_checks == sum(2*sum(1+h*((p-1)//e) for h in range(1, e))
+                               for e, n in PHASE_CASES for p in primes_of(n))
+    return (len(PHASE_CASES), identities, crt_pairs), (local_checks, leading)
+
+
+def freq_control():
+    count = 0
+    for e in PAIR_DEGREES:
+        # The integer sum s indexes a power of the moving transcendental phase.
+        for s in range(2, 2*e-1):
+            columns = {}
+            for h in range(1, e):
+                k = s-h
+                if not h <= k < e:
+                    continue
+                v = [0]*e
+                v[0] += 1
+                v[s % e] += 1
+                v[h] -= 1
+                v[k] -= 1
+                columns[h] = v
+                count += 1
+            for h, v in columns.items():
+                assert v[h] == (-2 if h+h == s else -1)
+                assert all(not c[h] for j, c in columns.items() if j != h)
+    assert count == comb(25, 3)
+    # Flat t_h=1 makes W a permutation matrix. Test the Fourier formula mod 11.
+    e, p, rho = 5, 11, 3
+    assert pow(rho, e, p) == 1 and rho != 1
+    W = [[sum((pow(rho, -h*j, p)-1)*pow(rho, -h*i, p)
+              for h in range(1, e))*pow(e, -1, p) % p for i in range(1, e)]
+         for j in range(1, e)]
+    assert W == [[int(i+j == e) for i in range(1, e)] for j in range(1, e)]
+    assert all(sum(x != 0 for x in row) == 1 for row in W)
+    return len(PAIR_DEGREES), count, comb(e-1, 2)
+
+
+def three(n):
+    # Descending first square, then exact two-square search.
+    for x in range(isqrt(n), -1, -1):
+        m = n-x*x
+        for y in range(1+isqrt(m)):
+            z = isqrt(m-y*y)
+            if z*z == m-y*y:
+                return [x, y, z]
+    return None
+
+
+def short_pivot(p, b):
+    assert b >= 4 and p >= 1
+    a = 1
+    while b**(2*a) <= p:
+        a += 1
+    prefix = [1]+[b**i//2 for i in range(1, a)]
+    if a >= 3:
+        for v, w in product((0, 1), repeat=2):
+            trial = prefix.copy()
+            trial[1] += v
+            trial[2] += w
+            rem = p-sum(t*t for t in trial)
+            if rem % 4 in (1, 2):
+                prefix = trial
+                break
+        else:
+            raise AssertionError("missing two-coordinate parity adjustment")
+        tail = three(rem)
+        assert tail is not None
+    else:
+        rem = p-sum(t*t for t in prefix)
+        for t in range(isqrt(rem)+1):
+            rest = three(rem-t*t)
+            if rest is not None:
+                tail = [t]+rest
+                break
+        else:
+            raise AssertionError("four-square witness")
+    x = prefix+[z for z in tail if z]
+    assert x[0] == 1 and sum(z*z for z in x) == p
+    assert len(x) <= a+(3 if a >= 3 else 4)
+    assert b**(2*a-2) <= p < b**(2*a)
+    running = 1
+    det = Q(1)
+    for z in x[1:]:
+        kappa = 1+Q(z*z, running)
+        assert kappa <= 17*b*b
+        det *= kappa
+        running += z*z
+    assert det == p
+    return x, a
+
+
+def pivot_control():
+    pivots = tails = axes = 0
+    for b in BASES:
+        for p in range(1, 4097):
+            x, a = short_pivot(p, b)
+            pivots += 1
+            tails += int(a >= 3)
+            axes += len(x)-1
+    assert pivots == 16384 and tails == sum(max(0, 4097-b**4) for b in BASES)
+    assert pivots < axes <= 6*pivots
+    return pivots, tails, axes
+
+
+def affine_control():
+    # A reversed dual flag with diagonal pivots in decreasing primal order of index.
+    d = 3
+    M = 2**20*20*d
+    assert 3**30 > 4*M*d
+    B = 4
+    T = M*B*B
+    R = 16*T
+    G = [[R, R//3+1, -R//5+3], [R//3+1, 2*R, R//4-7], [-R//5+3, R//4-7, 4*R]]
+    D = inv(G)
+    Y = eye(d)[::-1]
+    hats_y, z = gs(Y, D)
+    # Strictly increasing z ensures that in each projection the first basis
+    # vector is shortest, by looking at the last nonzero integer coefficient.
+    assert z[0] < z[1] < z[2] == Q(1, R) <= Q(1, T)
+    S = [[Q(0)]*d for _ in range(d)]
+    active = [row.copy() for row in G]
+    out = []
+    first = []
+    lam = Q(1, 2)
+    delta = Q(16, M)
+    axes = 0
+
+    def axpy(v, c, w):
+        return [x+c*y for x, y in zip(v, w, strict=True)]
+
+    def barrier(a):
+        return inv(add(scale(G, a), S, -1))
+
+    for i in range(d):
+        j = d-1-i
+        p = active[0][0]
+        assert isinstance(p, int) and 0 < p <= Q(1, z[j])
+        q = max(z[:j+1])
+        b = isqrt(1//(M*q))
+        x, _ = short_pivot(p, b)
+        h = len(x)
+        first.append(len(out))
+        c = [0]*(i+1)+active[0][1:]
+        block = [[0]*i+[val]+(active[0][1:] if k == 0 else [0]*j)
+                 for k, val in enumerate(x)]
+        base = [[0]*i+[val]+[Q(val*t, p) for t in active[0][1:]] for val in x]
+        kernel = [[(-x[k] if l == 0 else int(k == l)) for l in range(h)] for k in range(1, h)]
+        hats, kap = gs(kernel, eye(h))
+        assert prod(kap) == p and max(kap) <= 17*b*b
+        S0 = S
+        for k in reversed(range(h-1)):
+            if not j:
+                continue
+            axes += 1
+            phi = tr(mul(barrier(lam), G))
+            assert phi <= 2*d
+            shifted = barrier(lam+delta)
+            drop = phi-tr(mul(shifted, G))
+            assert drop > 0
+            test = add(shifted, mul(mul(shifted, G), shifted), Q(1, drop))
+            v = [Q(0)]*d
+            for l in reversed(range(j)):
+                row = mv(trans(add(block, base, -1)), hats[k])
+                xi = Q(dot(row, mv(D, hats_y[l])), kap[k]*z[l])
+                floor = xi.numerator//xi.denominator
+                options = [floor] if xi == floor else [floor, floor+1]
+                choices = []
+                for m in options:
+                    w = axpy(v, kap[k]*(xi-m), hats_y[l])
+                    choices.append((Q(quad(w, test), kap[k]), m, w))
+                score, m, v = min(choices)
+                # Use an integer coordinate vector rather than changing the ambient metric.
+                delta_block = outer(kernel[k], [int(t) for t in Y[l]])
+                block = add(block, delta_block, -m)
+            assert v == mv(trans(add(block, base, -1)), hats[k])
+            assert score <= Q(17, 4*M)*tr(mul(test, G)) < 1
+            S = add(S, outer(v), Q(1, kap[k]))
+            lam += delta
+            assert tr(mul(barrier(lam), G)) <= phi
+        assert mv(trans(block), x) == axpy(c, p, [int(v) for v in eye(d)[i]])
+        assert S == add(S0, gram(add(block, base, -1)))
+        out.extend(block)
+        assert len(out) <= 20*d and lam < 1
+        full = add(G, gram(out), -1)
+        assert all(full[k] == [0]*d for k in range(i+1))
+        active = [row[i+1:] for row in full[i+1:]]
+        expected = add(G, S, -1)
+        for _ in range(i+1):
+            expected = schur(expected, 1)
+        assert active == expected, "Schur identity failed in the original metric"
+    assert gram(out) == G, "the exact integer factor does not reconstruct the input"
+    assert all(type(x) is int for row in out for x in row)
+    assert all(out[first[i]][i] == 1 and not any(out[first[i]][:i]) for i in range(d))
+    assert axes == first[-1]-(d-1) and axes > 0
+    return d, M, T, len(out), axes, G[0][0]
+
+
+def psd2(a, b, c):
+    return a >= 0 and c >= 0 and a*c >= b*b
+
+
+def pack_control():
+    # G0 = [[2,1],[1,1]], t = 8. Its inverse is [[1,-1],[-1,2]].
+    traces = []
+    for a, b, c in product(range(8, 25), range(-17, 18), range(4, 13)):
+        if psd2(a-8, b-4, c-4) and psd2(24-a, 12-b, 12-c):
+            traces.append(a-2*b+2*c)
+    assert min(traces) == 8 and max(traces) == 24
+    # Bounds on base-two logs for Gram volume and factor count, using integers even at huge ranks.
+    d = 2**1024
+    t = d*1024//32768
+    J = 3*256*t
+    dim = d*(d+1)//2
+    lo = (1024-5-4-512)*dim-1
+    hi = (2+2*d)*J
+    assert t == 2**1019 and lo > hi
+    d = 2**4096
+    t = 2**(4096+64)
+    J, H = 3*256*t, 20*d
+    assert 3*(H+J) < H*2**72 and 4*J <= H*(2**36-1)**2
+    lo2 = (4096+64-4-2048)*(d*(d+1)//2)-1
+    hi2 = 72*H+36*H*d
+    assert lo2 > hi2
+    return len(traces), max(traces), int(lo > hi), int(lo2 > hi2)
+
+
+# Independent enumerations and local checks, including composite degrees.
+# Fixed cases. PHI lists coefficients in ascending order. alpha = 1 + b*zeta_e.
+FIELDS = (
+    (4, -8, 65, (5, 13), (1, 0, 1)),
+    (6, -12, 133, (7, 19), (1, -1, 1)),
+    (8, -64, 16777217, (97, 257, 673), (1, 0, 0, 0, 1)),
+    (9, -18, 34018057, (991, 34327), (1, 0, 0, 1, 0, 0, 1)),
+    (12, 24, 331201, (13, 73, 349), (1, 0, -1, 0, 1)),
+)
+DEGREES = (*range(3, 37), 40, 48, 60)
+CLIQUE = ((6, 3, 4), (7, 4, 3))
+SIGNED = ((2, 3, 9), (3, 2, 8), (3, 3, 7))
+ENDPOINTS = (1024, 1025, 2048)
+RADICES = (4, 5, 7, 11)
+P_LIMIT = 8192
+
+
+def prime(p):
+    return p >= 2 and all(p % i for i in range(2, isqrt(p) + 1))
+
+
+def det(A):
+    """Fraction-free elimination with exact divisibility checks."""
+    a = [list(v) for v in A]
+    n = len(a)
+    assert n and all(len(v) == n for v in a)
+    sign = prev = 1
+    for j in range(n-1):
+        r = next((i for i in range(j, n) if a[i][j]), None)
+        if r is None:
+            return 0
+        if j != r:
+            sign = -sign
+            a[j], a[r] = a[r], a[j]
+        for i in range(j+1, n):
+            for k in range(j+1, n):
+                val = a[i][k]*a[j][j] - a[i][j]*a[j][k]
+                assert val % prev == 0
+                a[i][k] = val // prev
+        prev = a[j][j]
+    return sign*a[-1][-1]
+
+
+def clique_endpoints():
+    rs = bs = 0
+    for t in ENDPOINTS:
+        s, d = 7*t, 4**t
+        assert s**64 <= 2**t and (t+1)**64 < 2*t**64
+        assert d >= 512*t*s and (t+1)**2 < 4*t*t
+        m = d*d//(128*s*s)
+        H, L = m//256, m*s+d
+        assert 256*m*s*s >= d*d and m*s >= 2*t*d and m <= 2**s
+        assert 6*(L+H*d)*16*s <= L*d
+        assert 63*comb(s, 2) >= 64*(2*t*s+t+2)
+        assert 127*s*t >= 64*9*t
+        for r in range(3, s+1):
+            if 2*r <= s:
+                assert 4*comb(r, 2) <= (s+8)*(r-2)
+            assert 4*(r*r//4) <= (s+8)*(r-2)
+            # Upper exponent (base 2, times 32), using log_2(s) <= t/64.
+            assert t*r + (64-8*t)*(r-2) <= -4*t*(r-2)
+            rs += 1
+        for b in range(1, (s+1)//2):
+            assert 64*(4+2*b)*t + b*t - 63*(s-b)*b + 128 <= -32*t*b
+            bs += 1
+        for D in (d, d+1, 4*d-1):
+            assert 4**t <= D < 4**(t+1)
+            assert m*12845056*(2*t)**2 > 256*D**2
+    return len(ENDPOINTS), rs, bs, 16*65536*49//4
+
+
+def clique(d, s, m):
+    # Ordered sampling with replacement. Recompute the graph via the Gram.
+    rows = tuple(frozenset(x) for x in combinations(range(d), s))
+    pairs = tuple(combinations_with_replacement(range(d), 2))
+    masks = [tuple(i in x and j in x for i,j in pairs) for x in rows]
+    edges = [tuple(i for i,b in enumerate(v) if b and pairs[i][0] != pairs[i][1])
+             for v in masks]
+    multiplicities = Counter()
+    good = dup = fail = tied = near = 0
+    for ids in combinations_with_replacement(range(len(rows)), m):
+        weight = factorial(m)//prod(factorial(c) for c in Counter(ids).values())
+        g = tuple(int(i == j)+sum(masks[x][k] for x in ids)
+                  for k,(i,j) in enumerate(pairs))
+        plant = set(ids)
+        decoded = {x for x,ee in enumerate(edges) if all(g[k] for k in ee)}
+        assert plant <= decoded
+        if len(plant) != m:
+            dup += weight
+        elif plant == decoded:
+            good += weight
+            multiplicities[g] += weight
+        else:
+            fail += weight
+        for y in decoded-plant:
+            S = rows[y]
+            sizes = [len(rows[x] & S) for x in ids]
+            a = max(sizes)
+            assert a < s
+            if sizes.count(a) > 1:
+                tied += weight
+            for i in range(m):
+                if sizes[i] != a or 2*a <= s:
+                    continue
+                A = S & rows[ids[i]]
+                B = S - A
+                total = sum(len(rows[x] & A)*len(rows[x] & B)
+                            for k,x in enumerate(ids) if k != i and sizes[k] <= a)
+                assert total >= a*(s-a)
+                near += weight*int(s-a == 1)
+    assert good+dup+fail == len(rows)**m and good*dup*fail*near*tied
+    assert set(multiplicities.values()) == {factorial(m)}
+    # Small-intersection cover. Every pair uses a different row.
+    planted = [set(pair) | {4, 5} for pair in combinations(range(4), 2)]
+    assert all(len(x & set(range(4))) == 2 for x in planted)
+    assert all(any(set(p) <= x for x in planted) for p in combinations(range(4), 2))
+    return good, dup, fail, len(multiplicities), near, tied
+
+
+def sphere(n, L):
+    if n == 0:
+        if L == 0:
+            yield ()
+        return
+    r = isqrt(L)
+    for first in range(-r, r+1):
+        for tail in sphere(n-1, L-first*first):
+            yield (first,)+tail
+
+
+def signed(H, d, L):
+    n = H*d
+    big = cancel = padded = count = 0
+    grams = set()
+    for v in sphere(n, L):
+        count += 1
+        rows = [v[i:i+d] for i in range(0, n, d)]
+        assert sum(map(abs, v)) <= L
+        big += int(max(map(abs, v)) >= 2)
+        padded += int(any(not any(row) for row in rows))
+        products = [row[0]*row[1] for row in rows]
+        cancel += int(min(products) < 0 < max(products) and not sum(products))
+        g = tuple(sum(w[i]*w[j] for w in rows)
+                  for i,j in combinations_with_replacement(range(d), 2))
+        grams.add(g)
+    # Coefficient of q^L in (1+2q+2q^4+...)^n, by an independent recurrence.
+    ways = [1]+[0]*L
+    for _ in range(n):
+        ways = [ways[i]+2*sum(ways[i-j*j] for j in range(1, isqrt(i)+1))
+                for i in range(L+1)]
+    exact_ball = sum(2**k*comb(n,k)*comb(L,k) for k in range(min(L,n)+1))
+    bound = 2**L*comb(n+L,L)
+    assert len(grams) <= count == ways[L] <= exact_ball <= bound
+    assert big and padded and cancel
+    return count, len(grams), big, padded, cancel, exact_ball, bound
+
+
+def segre_tensor():
+    # The lattice M = {(4a-2b,b)}, and R = Z[(1+sqrt5)/2].
+    # Normalized trace of (c+d*phi)^2 = (2c^2+2cd+3d^2)/2.
+    def norm(c,d):
+        return Q(2*c*c+2*c*d+3*d*d,2)
+    minimum = None
+    half = 0
+    for a,b,c,d in product(range(-3,4), repeat=4):
+        if not any((a,b,c,d)):
+            continue
+        val = norm(4*a-2*b,4*c-2*d)+norm(b,d)
+        assert val >= 2  # mu(M)*mu(R)/2 = 2
+        assert val//1 >= 1
+        minimum = min(minimum or val, val)
+        half += int(val.denominator == 2)
+    # Gram fibers under substitution on the actual product coordinates.
+    active = [(i,j) for i in range(8) for j in range(5) if (i<4)==(j<2)]
+    def key(u,v):
+        return tuple(sorted((u[0],v[0]))),tuple(sorted((u[1],v[1])))
+    fibers = Counter(key(u,v) for u,v in combinations_with_replacement(active,2))
+    cross = inside = 0
+    for u,v in combinations_with_replacement(active,2):
+        if (u[0]<4) != (v[0]<4):
+            assert fibers[key(u,v)] == 1
+            cross += 1
+        if u[0] == v[0] or u[1] == v[1]:
+            assert fibers[key(u,v)] == 1
+            inside += 1
+    assert fibers[key((0,0),(1,1))] == 2
+    # Enumerate two selector columns independently; recover both from block entries.
+    letters = ((0,0),(0,1),(1,1),(1,2))
+    assert max((4*x-2*y)**2+y*y for x,y in letters) <= 18
+    words = tuple(product(range(4),repeat=4))
+    X = [tuple(z for i in range(4) for z in (letters[j] if i==k else (0,0)))
+         for k in range(4) for j in range(4)]
+    choices = {tuple(sum(X[4*k+w[k]][i] for k in range(4)) for i in range(8)) for w in words}
+    assert len(choices)**2 == 4**8
+    return len(choices)**2, minimum, half, cross, inside, sum(v==2 for v in fibers.values())
+
+
+class Ring:
+    """Power basis of Z[zeta_e]. Only polynomials of degree below phi(e) are stored."""
+    def __init__(self, e, phi):
+        self.e, self.f = e, len(phi)-1
+        self.units = [a for a in range(e) if gcd(a,e)==1]
+        assert self.f == len(self.units) and phi[-1] == 1
+        self.one = (1,)+(0,)*(self.f-1)
+        powers = [self.one]
+        for _ in range(e):
+            prev = powers[-1]
+            powers.append(tuple((prev[i-1] if i else 0)-prev[-1]*phi[i]
+                                for i in range(self.f)))
+        assert powers[-1] == self.one and len(set(powers)) == e
+        self.roots = powers[:-1]
+        # Direct check of the factorization Phi_e(X) = product (X - zeta^a).
+        poly = [self.one]
+        for a in self.units:
+            zero = (0,)*self.f
+            poly = [tuple(x-y for x,y in zip(v,self.mul(w,self.roots[a])))
+                    for v,w in zip([zero]+poly,poly+[zero])]
+        assert poly == [self.scalar(k) for k in phi]
+
+    def scalar(self, c):
+        return (c,)+(0,)*(self.f-1)
+
+    def combine(self, pairs):
+        acc = [0]*self.f
+        for c,i in pairs:
+            if c:
+                for j,a in enumerate(self.roots[i % self.e]):
+                    acc[j] += c*a
+        return tuple(acc)
+
+    def mul(self, x, y):
+        return self.combine((a*b,i+j) for i,a in enumerate(x) for j,b in enumerate(y))
+
+    def repeat(self, x, k):
+        out = self.one
+        for _ in range(k):
+            out = self.mul(out,x)
+        return out
+
+    def conjugate(self, x):
+        return self.combine((a,-i) for i,a in enumerate(x))
+
+
+def jacobi_powers(R, p, chi):
+    """Compute tau_p(chi^h)^e via Jacobi sums, independently of ideal valuations.
+    If the running character is trivial, the accumulator is already a scalar
+    in the cyclotomic base. Do not insert a Gauss sum for that character.
+    """
+    e = R.e
+    pairs = Counter((chi[x],chi[(1-x)%p]) for x in range(2,p))
+    assert sum(pairs.values()) == p-2
+    result = {}
+    for h in range(1,e):
+        val, k = R.one, 0
+        for _ in range(e):
+            if k:
+                if (k+h)%e:
+                    a = R.combine((cnt,k*u+h*v) for (u,v),cnt in pairs.items())
+                    assert R.mul(a,R.conjugate(a)) == R.scalar(p)
+                else:
+                    a = R.combine([(p,k*chi[-1])])
+                val = R.mul(val,a)
+            k = (k+h)%e
+        assert k == 0 and R.mul(val,R.conjugate(val)) == R.scalar(p**e)
+        result[h] = val
+    return result
+
+
+def period_basis(e, n, data):
+    # On primitive CRT powers, a period column is the incidence vector of a
+    # character fiber. Select one primitive exponent per column by CRT.
+    # The resulting minor = I proves saturation. A separate trace test below
+    # uses rational Ramanujan sums, without Gauss or Jacobi sums.
+    size = prod(p-1 for p,chi in data)
+    mass = [1]+[0]*(e-1)
+    traces = [[int(i==0 and j==0) for j in range(e)] for i in range(e)]
+    minus = 0
+    for p,chi in data:
+        m = (p-1)//e
+        counts = Counter(chi[1:])
+        assert counts == Counter({i:m for i in range(e)})
+        minus += chi[-1]
+        mass = [sum(mass[(i-a)%e]*counts[a] for a in range(e)) for i in range(e)]
+        # c_p(x+y) = p 1_{x=-y} - 1. Compute the exceptional pairs directly.
+        neg = Counter((chi[x],chi[p-x]) for x in range(1,p))
+        local = [[p*neg[a,b]-counts[a]*counts[b] for b in range(e)] for a in range(e)]
+        traces = [[sum(traces[(i-a)%e][(j-b)%e]*local[a][b]
+                       for a,b in product(range(e),repeat=2)) for j in range(e)]
+                  for i in range(e)]
+    assert minus % e == 0 and mass == [size//e]*e
+    indices = []
+    for k in range(e):
+        x = 0
+        for i,(p,chi) in enumerate(data):
+            a = chi.index(k if i==0 else 0,1)
+            x += (n//p)*pow(n//p,-1,p)*a
+        assert gcd(x,n)==1
+        indices.append(sum(chi[x%p] for p,chi in data)%e)
+    unit_minor = det([[int(k==i) for k in range(e)] for i in indices])
+    assert unit_minor == 1
+    # For each p, changing {1,z,...,z^(p-2)} to the nonzero powers is
+    # unimodular by 1+z+...+z^(p-1)=0. CRT tensors these local bases.
+    L = size//e
+    assert all(x % L == 0 for row in traces for x in row)
+    form = [[x//L for x in row] for row in traces]
+    assert form == [[n*int(i==j)+(1-n)//e for i in range(e)] for j in range(e)]
+    assert det(form) == n**(e-1) and sum(map(sum,form)) == e
+    return L, unit_minor, det(form), sum(chi[-1]!=0 for _,chi in data)
+
+
+def field(spec, mutate):
+    e,b,n,primes,phi = spec
+    assert prod(primes)==n and len(set(primes))==len(primes) and b%(2*e)==0
+    assert n%(2*e)==1 and all(prime(p) and p%e==1 for p in primes)
+    R = Ring(e,phi)
+    alphas = {a:R.combine([(1,0),(b,a)]) for a in R.units}
+    assert det([R.mul(alphas[1],v) for v in R.roots[:R.f]]) == n
+    global_power = {h:R.one for h in range(1,e)}
+    data = []
+    vp = small_pi = inverse_tests = 0
+    for p in primes:
+        r = (-pow(b,-1,p))%p
+        powers = {pow(r,i,p):i for i in range(e)}
+        assert len(powers)==e and pow(r,e,p)==1
+        chi = [None]+[powers[pow(x,-((p-1)//e),p)] for x in range(1,p)]
+        data.append((p,chi))
+        local = jacobi_powers(R,p,chi)
+        # Lift the *actual* root for sigma_a(p). Its a-th power reduces to r.
+        # Character and Jacobi calculations above never use the proposed exponent.
+        modulus = p**e
+        for a in R.units:
+            r0, = (x for x in powers if pow(x,a,p)==r)
+            lifted = pow(r0,p**(e-1),modulus)
+            assert pow(lifted,e,modulus)==1 and lifted%p==r0
+            def valuation(x):
+                val = sum(c*pow(lifted,i,modulus) for i,c in enumerate(x))%modulus
+                t = 0
+                while t < e and val%p==0:
+                    val //= p
+                    t += 1
+                return t
+            assert [c for c in R.units if valuation(alphas[c])] == [a]
+            assert valuation(alphas[a]) == 1
+            for h,v in local.items():
+                exponent = h*pow(a,-1,e)%e
+                if (h*a)%e != exponent:
+                    inverse_tests += 1
+                if mutate and (e,p,a,h)==(9,991,2,1):
+                    exponent = (h*a)%e
+                actual = valuation(v)
+                assert actual == exponent, (
+                    f"Stickelberger valuation mismatch e={e} p={p} a={a} h={h}: "
+                    f"Jacobi value {actual}, predicted {exponent}")
+                vp += 1
+                if p <= 73:
+                    k = exponent*((p-1)//e)
+                    # Reduce the original character and use Pascal coefficients.
+                    weights = [pow(r0,h*chi[x],p) for x in range(1,p)]
+                    coeff = [sum(w*comb(x,l) for x,w in enumerate(weights,1))%p
+                             for l in range(k+1)]
+                    assert coeff[:-1] == [0]*k
+                    assert coeff[k] == -pow(factorial(k),-1,p)%p
+                    small_pi += 1
+        for h,v in local.items():
+            # CRT twists have e-th power one.
+            global_power[h] = R.mul(global_power[h],v)
+    orbit,minor,disc,odd = period_basis(e,n,data)
+    eps = []
+    twisted = 0
+    for h,v in global_power.items():
+        target = R.one
+        for a,alpha in alphas.items():
+            target = R.mul(target,R.repeat(alpha,h*pow(a,-1,e)%e))
+        # Enumerate the actual roots of unity, using -zeta as generator for odd e.
+        matches = []
+        for j in range(e if e%2==0 else 2*e):
+            unit = R.combine([((-1)**j if e%2 else 1,j)])
+            if R.mul(unit,target)==v:
+                matches.append(j)
+        assert len(matches)==1, (e,h,"unit multiple not found")
+        eps.append(matches[0])
+        # Changing the ideal generator to zeta*alpha leaves its ideal unchanged.
+        # This is a separate unit test, with no congruence requirement on the new generator.
+        shifted = R.one
+        for a,alpha in alphas.items():
+            term = R.mul(R.roots[a],alpha)
+            shifted = R.mul(shifted,R.repeat(term,h*pow(a,-1,e)%e))
+        assert shifted == R.mul(target,R.roots[(R.f*h)%e])
+        twisted += int(shifted != v)
+    assert twisted == e-gcd(e,R.f)
+    assert vp == len(primes)*len(R.units)*(e-1)
+    return n, orbit, minor, disc, odd, vp, small_pi, inverse_tests, twisted, tuple(eps)
+
+
+def rank_mod(rows, p):
+    a = [list(row) for row in rows]
+    r = 0
+    for j in range(len(a[0])):
+        i = next((k for k in range(r,len(a)) if a[k][j]%p),None)
+        if i is None:
+            continue
+        a[i],a[r] = a[r],a[i]
+        inv = pow(a[r][j],-1,p)
+        a[r] = [x*inv%p for x in a[r]]
+        for i in range(r+1,len(a)):
+            c = a[i][j]
+            if c:
+                a[i] = [(x-c*y)%p for x,y in zip(a[i],a[r])]
+        r += 1
+    return r
+
+
+def fourier():
+    # Work in split finite fields. A full minor there lifts to characteristic 0.
+    tests = ranks = mid = bad_merge = 0
+    for e in DEGREES:
+        p = e+1
+        while not prime(p):
+            p += e
+        root = next(g for g in range(2,p) if pow(g,e,p)==1
+                    and len({pow(g,i,p) for i in range(e)})==e)
+        u = [[pow(root,-h*j,p) for j in range(e)] for h in range(e)]
+        assert rank_mod([v[1:] for v in u[1:]],p) == e-1
+        assert rank_mod([[x-1 for x in v[1:]] for v in u[1:]],p) == e-1
+        groups = {}
+        for h,k in combinations_with_replacement(range(1,e),2):
+            v = [(x-1)*(y-1)%p for x,y in zip(u[h],u[k])]
+            groups.setdefault(h+k,[]).append(v)
+        for s,rows in groups.items():
+            rk = rank_mod(rows,p)
+            assert rk == len(rows), ("dependent Fourier functions",e,s)
+            if s == e:
+                mid += rk
+                assert rk == e//2
+            ranks += rk
+            tests += 1
+        # Negative control: using identical phases erases off-diagonal information.
+        if e>=3:
+            flat = [[sum((u[h][j]-1)*u[h][i] for h in range(1,e))%p
+                     for i in range(1,e)] for j in range(1,e)]
+            assert flat == [[e*int(i+j==e) for i in range(1,e)] for j in range(1,e)]
+            all_rows = [v for rows in groups.values() for v in rows]
+            assert rank_mod(all_rows,p) == e-1 < len(all_rows)
+            bad_merge += len(all_rows)-(e-1)
+    assert ranks == sum(comb(e,2) for e in DEGREES)
+    return len(DEGREES), tests, ranks, mid, bad_merge
+
+
+def pivot_tests():
+    # Use exact two-square tables and test EVERY admissible parity choice.
+    # Include p=b^(2k)-1, b^(2k), b^(2k)+1 for long and short pivots.
+    pairs = {}
+    for y in range(isqrt(4**8+1)+1):
+        for x in range(y+1):
+            pairs.setdefault(x*x+y*y,(x,y))
+    def three(n):
+        for z in range(isqrt(n),-1,-1):
+            if n-z*z in pairs:
+                return (z,)+pairs[n-z*z]
+        return None
+    pivots = trials = long = minors = 0
+    max_ratio = Q(0)
+    for b in RADICES:
+        ps = set(range(1,P_LIMIT+1))
+        power = b*b
+        while power <= 4**8:
+            ps.update((power-1,power,power+1))
+            power *= b*b
+        for p in sorted(ps):
+            pivots += 1
+            a = 1
+            while b**(2*a) <= p:
+                a += 1
+            found = False
+            for i,j in product(range(2),repeat=2) if a>=3 else [(0,0)]:
+                x = [1]+[b**k//2 for k in range(1,a)]
+                if a>=3:
+                    x[1] += i
+                    x[2] += j
+                prefix = sum(v*v for v in x)
+                rem = p-prefix
+                assert rem>=0 and 5*(prefix-1) <= 3*b**(2*a-2)
+                assert all(b**k<=4*x[k]<=3*b**k for k in range(1,a))
+                if a>=3:
+                    if rem%4 not in (1,2):
+                        continue
+                    tail = three(rem)
+                    assert tail is not None
+                    long += 1
+                else:
+                    tail = None
+                    for z in range(isqrt(rem),-1,-1):
+                        rest = three(rem-z*z)
+                        if rest is not None:
+                            tail = (z,)+rest
+                            break
+                    assert tail is not None
+                trials += 1
+                found = True
+                x.extend(sorted((t for t in tail if t),reverse=True))
+                assert sum(v*v for v in x) == p and x[0]==1
+                assert len(x) <= a+(3 if a>=3 else 4)
+                S = 1
+                for k in range(1,len(x)):
+                    old = S
+                    S += x[k]**2
+                    ratio = Q(S,old*b*b)
+                    assert ratio <= 17
+                    max_ratio = max(ratio,max_ratio)
+                    if p in (b**(2*a-2), b**(2*a-2)+1, b**(2*a)-1):
+                        G = [[u*v+int(ii==jj) for ii,u in enumerate(x[1:k+1])]
+                             for jj,v in enumerate(x[1:k+1])]
+                        assert det(G)==S
+                        minors += 1
+            assert found, ("parity obstruction",b,p)
+    return pivots, trials, long, minors, max_ratio
+
+
+def budget():
+    # A second route to the stated upper exponent with the shorter pivots.
+    for d in (*range(2,1026), 2**128-1, 2**128, 2**128+1):
+        L = (2*d-1).bit_length()
+        t = 3*L
+        H = (t+5)*d
+        M = 40*H
+        assert 4*M*d <= 16**t and M >= 4*d
+        assert Q(1,2)+Q(16*H,M) < 1
+        assert Q(17,4)*(Q(2*d,M)+Q(1,16)) < 1
+        assert 16*M <= 4096*d*L and H <= 4096*d*d*L
+    for v in range(1,17):
+        d = 256*v
+        p = next(p for p in range(64*v+1,128*v) if prime(p))
+        squares = {i*i%p for i in range(p)}
+        assert any((-1-a)%p in squares for a in squares)
+        assert p*5**d < 8**d and p>64
+    return 1027, 16, 40, 640
+
+
+def psd3(A):
+    return (all(A[i][i] >= 0 for i in range(3)) and
+            all(A[i][i]*A[j][j]>=A[i][j]**2 for i,j in combinations(range(3),2))
+            and det(A)>=0)
+
+
+def ball():
+    # Full 3-dimensional symmetric ball for radius 2. Pull back by a
+    # nonorthogonal unimodular matrix; check both matrix inequalities.
+    P = ((1,1,0),(0,1,1),(0,0,1))
+    assert det(P)==1
+    def pull(A):
+        return tuple(tuple(sum(P[k][i]*A[k][l]*P[l][j] for k,l in product(range(3),repeat=2))
+                           for j in range(3)) for i in range(3))
+    def shift(I,c,A,t):
+        return tuple(tuple(c*I[i][j]+t*A[i][j] for j in range(3)) for i in range(3))
+    I = tuple(tuple(int(i==j) for i in range(3)) for j in range(3))
+    G0 = pull(I)
+    assert det(G0)==1 and G0 != I
+    matrices, even = set(), 0
+    for a,b,c,x,y,z in product(range(-2,3),repeat=6):
+        E = ((a,x,y),(x,b,z),(y,z,c))
+        if not (psd3(shift(I,2,E,1)) and psd3(shift(I,2,E,-1))):
+            continue
+        # t=8. Subtract the same point -2I of the ball from every E.
+        G = pull(shift(I,10,E,1))
+        assert psd3(shift(G0,-4,G,1)) and psd3(shift(G0,12,G,-1))
+        assert G not in matrices
+        matrices.add(G)
+        even += int(all(G[i][i]%2==0 for i in range(3)))
+    # Exhaust traces <= 6 for 3x2 factors with G0=I, t=2, gamma=1/2.
+    # Jensen is also tested with J tightened to the actual charge 6.
+    factors = Counter()
+    for l in range(7):
+        for v in sphere(6,l):
+            rowcharges = tuple(v[j]**2+v[j+1]**2 for j in (0,2,4))
+            factors[rowcharges] += 1
+    assert len(factors) <= comb(9,3)
+    assert max(factors.values()) <= 4**6 and sum(factors.values()) <= comb(9,3)*4**6
+    # 1+2*sqrt(6/3)<4. Each individual bin is independently checked.
+    assert 4*2<9
+    for charges,number in factors.items():
+        assert sum(charges)<=6
+        assert number==prod(sum(1 for _ in sphere(2,q)) for q in charges)
+    return len(matrices), even, len(factors), sum(factors.values()), max(factors.values())
+
+
+def large_counts():
+    out = []
+    # d=2^k, t=2^l. Volume >= (t/(16 sqrt(d)))^D / 2, also
+    # charge 2^d for even diagonals. Round both upper logarithms upwards.
+    for k,l,cap in ((128,121,0),(10240,10496,20)):
+        d,t = 1<<k,1<<l
+        D,J = d*(d+1)//2, 3*256*t
+        H = cap*d if cap else J
+        lo = (l-4-k//2)*D-1-d
+        if H==J:
+            cb = 2
+            assert 1+2 <= 2**2
+            assert d == t*k
+        else:
+            cb = 0
+            while H*(1<<cb) < 3*(H+J):
+                cb += 1
+            assert 40*l == 41*k
+        main = 0
+        while H*((1<<main)-1)**2 < 4*J:
+            main += 1
+        hi = cb*H+main*H*d
+        assert k%2==0 and lo>hi and d%256==0 and t%2==0
+        out.extend((k,l,cb,main,(lo-hi)//(d*d)))
+    return tuple(out)
+
+
+# Expected signatures for the new tests. See SIGNATURE_LABELS for the fields.
+EXPECTED = {
+    "LENGTH": (1024,2048,7168,7,128,256,12845056),
+    "CLIQUES": (20,1140,780,360,780),
+    "MOMENTS": (10,3708,13064,220),
+    "CROSS": (256,24,12),
+    "SEGRE": (36,34,16),
+    "ORDER": (256,7,5),
+    "GAUSS": (3,10,61),
+    "MODP": (914,26),
+    "FREQ": (23,2300,6),
+    "PIVOT": (16384,7314,71013),
+    "AFFINE": (3,62914560,1006632960,22,13,16106127360),
+    "PACK": (289,24,1,1),
+    "THRESHOLDS": (515,7210,20,15,38,9),
+    "CLIQUE-BOUNDS": (3,28673,14337,12845056),
+    "CLIQUE-6-3-4": (32760,43720,83520,1365,622080,187920),
+    "CLIQUE-7-4-3": (19740,3605,19530,3290,136080,56700),
+    "SIGNED-2-3-9": (876,117,876,60,64,75517,2562560),
+    "SIGNED-3-2-8": (1020,27,1020,60,96,40081,768768),
+    "SIGNED-3-3-7": (12672,342,8064,2880,1344,224143,1464320),
+    "SEGRE-TENSOR": (65536,4,1372,96,66,24),
+    "FIELD-4": (65,12,1,65**3,2,12,12,0,2,(0,)*3),
+    "FIELD-6": (133,18,1,133**5,2,20,20,0,4,(0,)*5),
+    "FIELD-8": (16777217,2064384,1,16777217**7,0,84,0,0,4,(0,)*7),
+    "FIELD-9": (34018057,3775860,1,34018057**8,0,96,0,48,6,(0,)*8),
+    "FIELD-12": (331201,25056,1,331201**11,2,132,88,0,8,(0,)*11),
+    "FREQUENCY": (37,1511,11447,397,10673),
+    "PIVOTS": (32777,54081,42609,229,Q(1157,245)),
+    "SHIFT-BUDGET": (1027,16,40,640),
+    "BALL": (717,83,54,1341,64),
+    "COUNTS": (128,121,2,2,14,10240,10496,263,132,45),
+}
+
+
+SIGNATURE_LABELS = {
+    "LENGTH": "t log2d s slope density_divisor row_divisor constant",
+    "CLIQUES": "subsets lists good ambiguous grams",
+    "MOMENTS": "tests visits moment_sum signed_vectors",
+    "CROSS": "choices signed_norm4 budget_bits",
+    "SEGRE": "gram_pairs monomials cross_terms",
+    "ORDER": "conductors forced_diagonal length",
+    "GAUSS": "fields identities period_correlations",
+    "MODP": "local_checks leading_coefficients",
+    "FREQ": "degrees pairs flat_kernel_dimension",
+    "PIVOT": "pivots three_square_tails lengths",
+    "AFFINE": "dimension M T rows axes gram00",
+    "PACK": "matrices max_trace unrestricted_gap_positive linear_gap_positive",
+    "THRESHOLDS": "ranks parameters row_ratio t volume_denominator shift_denominator",
+    "CLIQUE-BOUNDS": "endpoints intersections near_copies constant",
+    "CLIQUE": "good duplicates failures grams near_events tie_events",
+    "SIGNED": "matrices grams large_entries_present padded cancellations l1_ball bound",
+    "SEGRE-TENSOR": "choices sampled_minimum half_integral cross single_index double",
+    "FIELD": "N orbit minor discriminant negative_signs valuations leading inverse_tests twists units",
+    "FREQUENCY": "degrees systems columns sum_e flat_loss",
+    "PIVOTS": "pivots trials three_square_tails minors max_scaled_length",
+    "SHIFT-BUDGET": "ranks primes M_over_H T_over_H",
+    "BALL": "matrices even patterns factors max_per_pattern",
+    "COUNTS": "k1 l1 binomial1 packing1 gap1 k2 l2 binomial2 packing2 gap2",
+}
+
+
+def short_thresholds():
+    # Every row budget is integral, including the change to the cutoff B=4.
+    ranks = (*range(1, 513), 2**256-1, 2**256, 2**256+1)
+    count = 0
+    for d in ranks:
+        for t in range(2, 16):
+            H = (t+5)*d
+            M = 2**20*H
+            B = max(4, ceilroot(4*M*d, 2*t))
+            assert M >= 4*d and B*B <= 4*M
+            assert 4*M*d <= B**(2*t) and (B == 4 or (B-1)**(2*t) < 4*M*d)
+            assert Q(1, 2)+Q(16*H, M) < 1
+            assert Q(17, 4)*(Q(2*d, M)+Q(1, 16)) < 1
+            assert (B*B)**t <= 16**t*4*M*d
+            count += 1
+        assert H == 20*d
+    # Threshold comparisons at the 20d row cap.
+    c = 20
+    assert Q(1, 2*(c-1)) < Q(2, c-2) < Q(2, 15)
+    return len(ranks), count, c, t, 2*(c-1), (c-2)//2
+
+
+def check_extensions(args):
+    results = {
+        "LENGTH": universal_bounds(),
+        "CLIQUES": clique_controls(args.mutate_gram),
+        "MOMENTS": moments_and_signs(),
+        "CROSS": count_control(),
+        "SEGRE": segre_control(),
+        "ORDER": order_control(),
+    }
+    results["GAUSS"], results["MODP"] = gauss_control(args.mutate_gauss)
+    results["FREQ"] = freq_control()
+    results["PIVOT"] = pivot_control()
+    results["AFFINE"] = affine_control()
+    results["PACK"] = pack_control()
+    results["THRESHOLDS"] = short_thresholds()
+    results["CLIQUE-BOUNDS"] = clique_endpoints()
+    for d, s, m in CLIQUE:
+        results[f"CLIQUE-{d}-{s}-{m}"] = clique(d, s, m)
+    for h, d, length in SIGNED:
+        results[f"SIGNED-{h}-{d}-{length}"] = signed(h, d, length)
+    results["SEGRE-TENSOR"] = segre_tensor()
+    for spec in FIELDS:
+        results[f"FIELD-{spec[0]}"] = field(spec, args.mutate_inverse)
+    results["FREQUENCY"] = fourier()
+    results["PIVOTS"] = pivot_tests()
+    results["SHIFT-BUDGET"] = budget()
+    results["BALL"] = ball()
+    results["COUNTS"] = large_counts()
+    assert tuple(results) == tuple(EXPECTED) and len(results) == 30
+    lines = []
+    for case, values in results.items():
+        assert values == EXPECTED[case], (case, values, EXPECTED[case])
+        key = case if case in SIGNATURE_LABELS else case.split("-")[0]
+        fields = SIGNATURE_LABELS[key].split()
+        lines.append((case, " ".join(f"{k}={v}" for k, v in zip(fields, values, strict=True))))
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--mutate", action="store_true",
                         help="corrupt one pivot before the exact Gram comparison")
+    parser.add_argument("--mutate-gram", action="store_true",
+                        help="erase one clique edge without changing the trace")
+    parser.add_argument("--mutate-gauss", action="store_true",
+                        help="interchange two conjugate exponents at conductor 65")
+    parser.add_argument("--mutate-inverse", action="store_true",
+                        help="replace an inverse by its index in degree nine")
     args = parser.parse_args()
     results = (check_budget(), ranks(), check_digits(), boundary_digits(), check_kernel(),
                *check_embeddings(args.mutate), *sweeps(), check_pullback(), pullback(),
@@ -1531,7 +2810,9 @@ def main():
                *check_unit(), cut(), exhaust(), height())
     assert len(set(CASES)) == len(CASES) == len(results) == 29
     assert all(isinstance(line, str) and line for line in results)
-    for name, line in zip(CASES, results, strict=True):
+    lines = list(zip(CASES, results, strict=True)) + check_extensions(args)
+    assert len({case for case, _ in lines}) == len(lines) == 59
+    for name, line in lines:
         print(name, line)
 
 

@@ -5,7 +5,7 @@
 \usepackage{amssymb}
 \usepackage{microtype}
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={Quadratic Waring bounds, primitive lattice embeddings, and higher even powers},
+\hypersetup{pdftitle={The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders},
   pdfauthor={Shiwei Chen},pdfsubject={Number theory}}
 \newtheorem{mainthm}{Theorem}
 \newtheorem{lemma}{Lemma}[section]
@@ -43,37 +43,43 @@
 
 \begin{document}
 
-\title[Quadratic Waring bounds and lattice embeddings]
-  {Quadratic Waring bounds, primitive lattice embeddings, and higher even powers}
+\title[Quadratic Waring and extremal Pythagoras numbers]
+  {The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders}
 \author{Shiwei Chen}
 \address{Nanjing Tech University, Nanjing 211816, China}
 \email{zabc@njtech.edu.cn}
 \thanks{ORCID \href{https://orcid.org/0009-0001-2523-700X}{0009-0001-2523-700X}}
-\date{December 18, 2026}
-\subjclass[2020]{11E25, 11E12, 11E39, 11P05, 11H06}
+\date{December 29, 2026}
+\subjclass[2020]{11E25, 11E12, 11R80, 11H06}
 \keywords{Quadratic Waring problem, integral lattice, primitive embedding,
   Hermitian form, Pythagoras number, sums of powers}
 
 \begin{abstract}
-Every sum of squares of integral linear forms in \(d\) variables is
-a sum of at most \(4096d^2\ceil{\log_2(2d)}\) such squares. The proof
-alternates between two mechanisms. When every step of a projected
-shortest basis of the dual lattice is short, we construct a primitive
-embedding directly, combining a variable radix with the barrier method
-of Batson, Spielman and Srivastava. When some step is long, it singles
-out a sublattice on which a trace identity bounds the number of nonzero
-restrictions of the given representation, and we induct on the rank of
-that sublattice. The construction also embeds every integral lattice of
-rank \(d\) and squared minimum at least \(Cd^4\), with \(C\) absolute,
-primitively in \(\Z^{20d}\). The compression extends to sums of
-Hermitian squares over orders with involution; we further give
-sufficient conditions for split Hermitian representations on projective
-modules and a large-minimum embedding theorem for orthogonal sums of a
-fixed lattice. Finally, for every even \(m\ge4\), powers of the unit
-\(4+\sqrt{15}\) yield binary forms whose decompositions into \(m\)-th
-powers of integral linear forms are unique and of unbounded length; in
-each fixed number \(d\ge2\) of variables, the largest length of such a
-sum at height at most \(H\) has order \(\log(2H)\).
+Let \(g_{\Z}(d)\) be the greatest length of a sum of squares of
+integral linear forms in \(d\) variables, where length means the
+least number of summands. We prove
+\[
+ \frac{d^2}{12845056(\log_2 d)^2}<g_{\Z}(d)
+       \le 4096d^2\ceil{\log_2(2d)}
+\]
+for \(d\ge4^{1024}\), with the upper bound valid for all \(d\ge1\).
+Thus the growth exponent is two. We recover families of subsets
+from pair incidences and count all signed integral factors with
+the prescribed trace. In each degree \(e\ge2\) the maximum
+Pythagoras number of a totally real order is \(g_{\Z}(e)\).
+Infinitely many cyclic fields attain it in their maximal orders. A specialization
+of bilinear forms gives the corresponding extremum in each fixed
+number of variables. We also obtain primitive embeddings in
+\(\Z^{20d}\) at squared minimum \(Cd^{3+2/15}\) and at multiplier \(Cd^{2+2/15}\). For fixed \(d\ge2\) and even
+\(m\ge4\), the greatest length of a sum of integral linear
+\(m\)-th powers at height at most \(H\) has order \(\log(2H)\).
+
+The unchanged 29-file Lean 4.34.1 development checks the Waring
+upper bound, the lower bound for the Conway--Sloane function
+\(\phi\), and the earlier \(20d\) embedding at quartic minimum.
+The length lower bounds, exponent, extremal results and improved
+embedding thresholds have proofs in the text, with separate exact
+finite checks.
 \end{abstract}
 \maketitle
 
@@ -95,60 +101,183 @@ sum. Write
        \qquad W(0)=0.
 \]
 
-\begin{mainthm}[Quadratic Waring bound]\label{thm:waring}
-For every \(d\ge1\),
-\[
-                         g_{\Z}(d)\le W(d).
-\]
-In fact \(W(\rank A)\) rows suffice for \(A\tp A\).
-
-Let \(R\) be a ring with involution \(*\) whose additive group is free
-of rank \(e\ge1\), for instance an order in a number field or in a
-quaternion algebra. Let \(X\) be a finitely generated right \(R\)-module,
-torsion-free over \(\Z\), with \(X_{\Q}\simeq R_{\Q}^d\) as right
-modules after extension to \(\Q\). For any finite family
-\(f_i\in\Hom_R(X,R)\) there are \(h\le W(ed)\) forms \(g_j\) in
-their additive span such that
-\begin{equation}\label{eq:pair}
- \sum_i f_i(x)^* f_i(y)=\sum_{j=1}^h g_j(x)^*g_j(y)
-                   \qquad(x,y\in X).
+\begin{mainthm}[Growth exponent]\label{thm:waring}
+For all \(d\ge1\) one has \(g_{\Z}(d)\le W(d)\). In fact
+\(W(\rank A)\) rows suffice for \(A\tp A\). Moreover
+\begin{equation}\label{eq:growth}
+ g_{\Z}(d)>\frac{d^2}{12845056(\log_2 d)^2}
+                   \qquad(d\ge4^{1024}).
 \end{equation}
-The bound can be replaced by \(W(n)\) for the additive rank \(n\)
-of that span. In particular, for every totally real order \(\OO\)
-of degree \(e\), its Pythagoras number satisfies
-\(P(\OO)\le4096e^2L_e\).
+The lower bound holds even for positive definite Grams admitting
+a factor with entries in \(\{0,1\}\) containing an identity block. Consequently
+\[
+             \lim_{d\to\infty}\frac{\log g_{\Z}(d)}{\log d}=2 .
+\]
 \end{mainthm}
 
-Here \(P(\OO)\) is the least \(h\) such that every sum of squares in
-\(\OO\) is a sum of \(h\) squares. Over \(\Z\) in several variables the
-restriction to forms that are already sums of squares is likewise
-essential. The classical question associated with Mordell
-\cite{Mordell} asks whether every positive definite integral form in
-\(d\) variables is a sum of \(d+3\) squares of integral linear forms.
-This holds for \(d\le5\) \cite{Ko37}; Schinzel \cite{Schinzel}
-completed Mordell's original argument for binary forms and recorded
-Ko's independent proof. It fails already in rank six: \(E_6\) is not a
-sum of squares of integral linear forms at all \cite{Ko39,KO97},
-although Kim and Oh proved \(g_{\Z}(6)=10\) \cite{KO97}.
+This rules out the linear growth suggested in the 2015 MathOverflow
+question of Hans \cite{MO}. The bound there must work independently
+of the initial number of rows. The ratio between our upper and lower
+bounds is \(O((\log d)^3)\). Closing this gap remains open here.
+In particular these estimates leave \(g_{\Z}(d)=\Theta(d^2)\)
+undecided.
 
-Kim and Oh \cite{KO02,KO05} gave bounds in general rank. In
-particular, by \cite[Corollary 4.2 and Theorem 4.3]{KO05},
+The restriction to forms already representable by squares is essential.
+The classical question associated with Mordell \cite{Mordell} asks
+whether every positive definite integral form in \(d\) variables is
+a sum of \(d+3\) squares of integral linear forms. This holds for
+\(d\le5\) \cite{Ko37}. Schinzel \cite{Schinzel} completed Mordell's
+original argument for binary forms and recorded Ko's independent proof.
+In rank six the lattice \(E_6\) has no such representation of any
+length \cite{CS,KO96,KO97,Ko39}. On the representable class,
+\(g_{\Z}(d)=d+3\) for \(1\le d\le5\) and \(g_{\Z}(6)=10\)
+\cite{KO97,BCIL}. Allowing singular Grams does not change this
+invariant. Pass to a basis of the integral column lattice and pad
+its Gram by an orthogonal identity to reach dimension \(d\).
+A factor of the padded Gram restricts to the basis and pulls back
+along the integral coordinates of the original columns.
+
+Kim and Oh obtained the lower bound \(\floor{(3d+2)/2}\)
+\cite[Corollary 4]{KO96} and further estimates \cite{KO02,KO05},
+including \cite[Corollary 4.2 and Theorem 4.3]{KO05}
 \[
   2d-\ceil{\log_2 d}-2\le g_{\Z}(d)
           \ll 3^{d/2}d\log(2d).
 \]
-Beli, Chan, Icaza and Liu \cite[Theorem 1.1]{BCIL} obtained an upper bound
-\(\exp(O(\sqrt d))\); Theorem~\ref{thm:waring} below replaces it by a
-polynomial bound. Their proof combines a large-minimum theorem
-with a recursion on a short direction
-\cite[Propositions 5.3--5.4]{BCIL}. They also use descent to a
-coordinate image in their proof of finiteness for Hermitian lattices
+Their lower-bound construction uses separating sets.
+Beli, Chan, Icaza and Liu \cite[Theorem 1.1]{BCIL} obtained the upper
+bound \(\exp(O(\sqrt d))\). They combine a large-minimum theorem
+with recursion on a short direction
+\cite[Propositions 5.3--5.4]{BCIL} and also use descent to a
+coordinate image in their finiteness proof for Hermitian lattices
 over CM fields \cite[Appendix~A, pp.~18--19 of v1]{BCIL}.
-Our descent is different: the sublattice is selected by a failed
-inequality for the projected dual basis. If it has rank \(\ell\), we
-keep fewer than \(4096\ell dL_d\) whole rows, and the image of the
-remaining rows loses at least \(\ell\) dimensions. If no inequality
-fails, we construct a representation directly from the lattice.
+For the polynomial upper bound, proved in the earlier version
+\cite{Chen}, a failed inequality for a projected dual basis selects a
+sublattice of rank \(\ell\). We retain fewer than \(4096\ell dL_d\)
+whole rows and the remaining image loses at least \(\ell\) dimensions.
+If no inequality fails, we build an embedding directly.
+
+The lower bound uses the positive off-diagonal support of the Gram
+only to distinguish inputs. A competing factor can have arbitrary
+signs and cancellations. Its trace budget still bounds its entrywise
+absolute sum. Section~\ref{sec:lower} combines these two observations
+and explains the relation to earlier hypergraph recovery theorems.
+Appendix~\ref{sec:packing} gives an independent construction using
+sublattices. It works even against factors over any totally real
+order of bounded degree, with uniform constants.
+
+\subsection{Extremal orders}
+For an order \(R\) in a totally real number field, let \(g_R(r)\) be
+the greatest minimal length among sums of squares of \(R\)-linear
+forms in \(r\) free variables. Its value at \(r=1\) is the
+Pythagoras number \(P(R)\), the least number of squares needed for
+every sum of squares in \(R\). For \(r,e\ge1\) define \(B(r,e)\)
+as the greatest minimal length among polynomials
+\[
+       P(X,Y)=\sum_\nu (X\tp C_\nu Y)^2,\qquad
+       C_\nu\in\Z^{r\times e}.
+\]
+Length here is taken over all decompositions of the \emph{polynomial}
+into squares of integral bilinear forms. For an order of degree \(e\),
+\begin{equation}\label{eq:bridge}
+ g_R(r)\le B(r,e)\le g_{\Z}(re),\qquad B(1,e)=g_{\Z}(e).
+\end{equation}
+Indeed, one may first compress a Gram on \(re\) formal coordinates
+and then substitute the products \(X_iY_j\). For the first inequality
+expand each coefficient of an \(R\)-linear presentation in an integral
+basis \(\beta\), compress the resulting bilinear polynomial, and
+evaluate at \(Y=\beta\). With one \(X\)-variable one simply removes
+its square. The bounds imply that the integer maxima exist.
+
+The difficulty in attaining the first bound in \eqref{eq:bridge}
+is that evaluation at
+\(\beta\) introduces quadratic relations. In Section~\ref{sec:extreme}
+we bound the coefficients of every competing decomposition uniformly
+and vary the basis to exclude each of the resulting finitely many
+relations.
+
+\begin{mainthm}[Extremal Pythagoras numbers]\label{thm:extreme}
+For every \(e\ge2\) there is a sequence of cyclic totally real fields
+\(K\) of degree \(e\) with pairwise coprime squarefree conductors such
+that, for every fixed \(r\ge1\), eventually
+\[
+               g_{\OO_K}(r)=B(r,e).
+\]
+The same conclusion holds for \(g_{\Z+m\OO_K}(r)\) as \(m\to\infty\)
+in any fixed totally real field \(K\) of degree \(e\). Both statements
+hold simultaneously for any prescribed finite list of arities.
+
+In particular, writing the maximum over totally real fields, we have
+\begin{equation}\label{eq:max}
+ P_{\max}(e):=\max_{[K:\Q]=e} P(\OO_K)=g_{\Z}(e),\qquad
+ \lim_{e\to\infty}\frac{\log P_{\max}(e)}{\log e}=2.
+\end{equation}
+In every arity the maximum of \(g_R(r)\) is \(B(r,e)\), whether
+one ranges over all totally real orders of degree \(e\) or only over
+rings of integers of cyclic totally real fields. In particular,
+infinitely many such fields attain \(P_{\max}(e)\), with
+\(P_{\max}(5)=8\) and \(P_{\max}(6)=10\).
+\end{mainthm}
+
+The theorem attains the degree bound implicit in the proof of
+Kala and Yatsyna \cite[Proposition 3.1 and Corollary 3.3]{KY18}
+and explicit in Kr\'asensk\'y and Yatsyna
+\cite[Theorems 1.1--1.2]{KrY}. The invariant \(g_R(r)\) concerns free variables.
+The lattice invariant \(G_R(r)\) also allows nonfree projective
+modules over maximal orders
+\cite[Theorem 1.4]{KrY}. Already \cite[Proposition 5.3]{KrY}
+gives \(g_{\OO_K}(2)\ge7\) for \(K=\Q(\sqrt n)\), \(n\ge17\)
+squarefree and \(n\equiv1\bmod4\). Thus \eqref{eq:bridge} and
+\(g_{\Z}(4)=7\) give \(B(2,2)=7\). In general, products satisfy
+relations such as
+\((X_1Y_0)(X_2Y_1)=(X_1Y_1)(X_2Y_0)\).
+Whether \(B(r,e)=g_{\Z}(re)\) in general remains open here.
+For the corresponding real problem on the Segre variety see
+\cite{BDZ}.
+
+Several low-degree equalities were known. The quadratic
+classification of Peters and earlier authors, collected in
+\cite[Theorem 3.1]{KRS}, gives \(P=5\) outside six real quadratic
+orders. Tinkov\'a \cite[Theorem 1.1]{TC} proved \(P=6\) for the
+simplest cubic orders with parameter at least three, including
+infinitely many cyclic maximal orders. For biquadratic fields there
+are families with lower bound six
+\cite[Theorem 1.1]{TB}, \cite[Theorem 2.1]{Dom}, and infinite
+families with \(P=7\) by Kr\'asensk\'y, Ra\v{s}ka and Sgallov\'a
+\cite[Theorems 1.1 and 5.3]{KRS} and Tinkov\'a
+\cite[Theorem 1.2]{TB}. The biquadratic Galois group is
+\(C_2\times C_2\). Theorem~\ref{thm:extreme} gives cyclic
+examples also in degree four.
+
+Equality need not hold field by field. Kr\'asensk\'y \cite{KrC}
+proved \(P(\OO_{\Q(\zeta_7)^+})=4\). Sasaki's theorem
+\cite[Theorem 7.7]{KRS} gives \(g_{\OO_{\Q(\sqrt5)}}(2)=5\),
+and He and Hu \cite{HH} give \(P\le5\) for quartic orders containing
+\(\sqrt2\). Such a suborder need not persist in \(\Z+m\OO_K\).
+Scharlau \cite{Sch} proved unboundedness as the degree varies.
+For infinite extensions and the question of bounds across all fields
+see Daans, Gajovi\'c, Man and Yatsyna \cite{DGMY}.
+Equation~\eqref{eq:max} describes the maximum in each degree.
+It gives no growing lower bound along every sequence of fields.
+
+Universal rank is a separate problem, requiring representation of
+every totally positive integer. In their December 2026 revision,
+Kala, Kominers, Oller and Yatsyna \cite[Theorem 1.2]{KKOY}
+settled Kitaoka's conjecture by showing that the totally real fields
+admitting a classical universal ternary form are exactly
+\(\Q(\sqrt2),\Q(\sqrt3),\Q(\sqrt5)\).
+We make no claim on universal rank.
+
+\subsection{Scope of verification}
+The unchanged 29 Lean 4.34.1 source files from \cite{Chen} check the
+upper bound in Theorem~\ref{thm:waring}, the Conway--Sloane lower
+bound \eqref{eq:phi} and the original embedding theorem, including
+\(20d\) coordinates at quartic squared minimum. The proofs of
+\eqref{eq:growth}, the exponent, Theorem~\ref{thm:extreme}, the
+sharper \(20d\) thresholds and the obstructions are analytic.
+The companion program \texttt{verify\_certificates.py} checks finite
+instances by exact arithmetic. The formal verification section lists the
+checked statements.
 
 \subsection{The primitive embedding criterion}
 A lattice is positive definite in its real span. We write
@@ -163,8 +292,8 @@ by \(\wh y_j\) and put
 \[
           z_j=\norm{\wh y_j}^2,\qquad q_j=\max_{i\le j}z_i.
 \]
-Use either line of the following table. In the second line \(t\) is
-a positive integer and \(B_0=\ceil{(4Md)^{1/(2t)}}\).
+The second line of the following table uses a positive
+integer \(t\) and \(B_0=\ceil{(4Md)^{1/(2t)}}\).
 \begin{equation}\label{eq:table}
 \begin{array}{l|ccc}
  &M&T&H\\ \hline
@@ -172,19 +301,24 @@ a positive integer and \(B_0=\ceil{(4Md)^{1/(2t)}}\).
  \text{linear dimension}&4096td&MB_0^2&5(t+2)d
 \end{array}
 \end{equation}
+A third choice, for an integer \(t\ge2\), uses a shorter pivot.
+With \(B_1=\max(4,\ceil{(4Md)^{1/(2t)}})\), take
+\begin{equation}\label{eq:short}
+       H=(t+5)d,\qquad M=2^{20}H,\qquad T=MB_1^2 .
+\end{equation}
 An integral lattice is \(s\)-integrable if its dilation by \(\sqrt s\)
 embeds in some \(I_h\). For positive integers \(s\), let \(\phi(s)\)
 be the first rank of an integral lattice failing this condition,
 with value \(+\infty\) if there is none.
 
 \begin{mainthm}[Primitive embedding and scaling]\label{thm:embed}
-Let \(d\ge1\) and choose \(M,T,H\) by \eqref{eq:table}.
+Let \(d\ge1\) and choose \(M,T,H\) by \eqref{eq:table} or \eqref{eq:short}.
 \begin{enumerate}
 \item If an integral lattice \(\Lambda\) of rank \(d\) admits a basis
 of the dual as above with \(q_d\le1/T\), it embeds primitively in
 \(I_H\). The embedding matrix in any lattice basis can be chosen with
 a \(d\)-row minor of determinant \(\pm1\).
-\item The condition holds if \(\mu(\Lambda)\ge d^2T\).
+\item The dual condition holds if \(\mu(\Lambda)\ge d^2T\).
 \item For every positive semidefinite integral matrix \(G\) of any
 size and rank \(d\), and every integer \(s\ge dT\), there is an
 integral matrix \(B\) with at most \(H\) rows and \(B\tp B=sG\).
@@ -199,23 +333,35 @@ In particular
 \end{mainthm}
 
 The first line of \eqref{eq:table} gives the thresholds \(4096d^3L_d\)
-for the minimum and \(4096d^2L_d\) for scaling; the second gives
+for the minimum and \(4096d^2L_d\) for scaling. The second gives
 \(O_t(d^{3+2/t})\) and \(O_t(d^{2+2/t})\). For \(t=2\) one has
 \(B_0=\ceil{(32768d^2)^{1/4}}\le15\sqrt d\), so a quartic minimum
-suffices for an embedding in \(20d\) coordinates. The rows are chosen
-deterministically, and Section~\ref{sec:bits} bounds the bit
-complexity polynomially once the projected basis and the four-square
-witnesses are supplied.
+suffices for an embedding in \(20d\) coordinates.
+For \eqref{eq:short}, \(B_1^2=O_t(d^{2/t})\). At \(t=15\)
+the same \(20d\) coordinates therefore suffice at
+\begin{equation}\label{eq:twenty}
+         \mu(\Lambda)\ge C d^{3+2/15}
+         \qquad\text{or, for scaling,}\qquad s\ge C d^{2+2/15}
+\end{equation}
+with an absolute constant \(C\). The original parameter choices
+\eqref{eq:table} retain the rational algorithm of
+Section~\ref{sec:bits}, with polynomial bit cost given the
+projected basis and the four-square witnesses.
+In the other direction, Proposition~\ref{prop:volume} gives
+integral lattices of squared minimum \(\gg d^2\log d\) with no
+representation in any \(I_H\). A uniform minimum threshold
+\(C d^{2+\alpha}\) for \(20d\) coordinates requires
+\(\alpha\ge1/38\), even without primitivity.
 
 By the results of Ko and Mordell recalled above, \(\phi(1)=6\)
-\cite{Ko37,Ko39,KO97}. Conway and Sloane \cite{CS} proved
+\cite{Ko37,Ko39,KO97}. Conway and Sloane \cite[Theorem 1]{CS} proved
 \(\phi(2)=12\) and \(\phi(3)=14\), and gave the upper bounds \(4s+2\)
 for odd \(s\) and \((2\pi\mathrm e+o(1))s\) for even \(s\). The lower
 bound in \cite[Theorem 6.1]{BCIL} has order \((\log s)^2\). The
 eutactic-star characterization of integrability \cite{CS,YY} underlies
 the trace argument of Section~\ref{sec:trace}. The embedding of
 Section~\ref{sec:construction} combines a variable radix with the upper
-barrier of Batson, Spielman and Srivastava \cite{BSS}; the new
+barrier of Batson, Spielman and Srivastava \cite{BSS}. The additional
 constraint is integrality, since each row must be taken from a
 prescribed translate and, unlike in spectral sparsification, cannot be
 rescaled afterwards.
@@ -241,7 +387,7 @@ positive generator of the ideal of all its pairings. Write
 \(L^{\perp k}\) for the orthogonal sum of \(k\) copies of \(L\).
 
 \begin{mainthm}[Integral lifts]\label{thm:lift}
-The following assertions hold for either choice in \eqref{eq:table}.
+The following assertions hold for the choices in \eqref{eq:table}.
 
 \smallskip
 \noindent\textup{(i)}
@@ -303,7 +449,9 @@ for a target \(Q_0\) of rank \(k\). Their theorem allows general targets.
 For standard targets and for orthogonal sums of a fixed target, the
 thresholds in Theorems~\ref{thm:embed} and~\ref{thm:lift} depend
 explicitly and polynomially on the growing rank.
-Section~\ref{sec:orders} proves the compression over orders,
+Section~\ref{sec:orders} proves a compression bound for sums of
+Hermitian squares over orders with involution, including forms in the
+additive span of the input on rationally free modules.
 Section~\ref{sec:herm} finds a positive integral form in a prescribed
 fiber of a trace projection, and Section~\ref{sec:target} solves a Gram
 congruence before applying the primitive embedding theorem.
@@ -337,7 +485,7 @@ terms. In particular the lengths are unbounded. For each fixed
 where \(g(m)\) is the scalar Waring number.
 \end{mainthm}
 
-Over a field, length is usually defined with scalar weights; see
+Over a field, length is usually defined with scalar weights. See
 Reznick \cite{Reznick}. For higher Pythagoras numbers of polynomial rings
 see Kowalczyk and Vill \cite{KV} and Kowalczyk \cite{Kowalczyk}.
 The construction in \cite[Theorem 1.2 and its proof]{Kowalczyk}
@@ -346,11 +494,168 @@ unbounded even-power length. Here the degree stays fixed, and after
 setting \(X=1\) every summand is affine. The logarithmic
 upper order follows from the integer-cone support principle of
 Eisenbrand and Shmonin \cite{ES,Shmonin} and the Hilbert--Waring
-theorem \cite{Hilbert}; the box count in \eqref{eq:height} makes this
+theorem \cite{Hilbert}. The box count in \eqref{eq:height} makes this
 explicit. The lower bound needs control of the coefficient growth in
 the unique decompositions. In degree four the pure moment along one
 real embedding admits large collisions, so a second moment is
 essential.
+
+\section{A lower bound from pair incidences}\label{sec:lower}
+
+\subsection{The signed count}
+For an integer \(L\ge1\) the number of integral Grams of trace \(L\)
+in \(d\) variables admitting at most \(H\) rows is at most
+\begin{equation}\label{eq:signed}
+       2^L\binom{Hd+L}{L}\le [6(1+Hd/L)]^L.
+\end{equation}
+Indeed, pad each factor \(B\) to \(H\) rows. Integrality gives
+\(\sum |B_{ij}|\le\sum B_{ij}^2=L\). The absolute values and a
+slack variable sum to \(L\), with at most \(L\) signs to assign.
+Use \(\binom nk\le(\mathrm e n/k)^k\) and \(2\mathrm e<6\).
+This counts even the row permutations separately and permits
+cancellation at every off-diagonal entry. A count restricted to
+nonnegative factors, as in completely positive rank
+\cite[Section 4.2]{KLMS}, would not suffice. Other constraints
+lead to different questions, including nonnegative integer rank
+under shifts \cite{Voitle}, square integral isometries
+\cite[Section 4]{FR}, and prescribed congruences \cite{Kim}.
+
+\subsection{Recovering a family of subsets}
+Put \(d=4^t\) with \(t\ge1024\) integral and let
+\[
+       s=7t,\qquad m=\floor{\frac{d^2}{128s^2}},\qquad
+       H=\floor{m/256}.
+\]
+We have \(s^{64}\le2^t\) and \(d\ge512ts\). Both hold at \(t=1024\)
+and persist since \((1025/1024)^{64}<2\) and
+\((1025/1024)^2<4\). Thus
+\begin{equation}\label{eq:sizes}
+ m\ge d^2/(256s^2),\qquad ms\ge2td,\qquad d\ge256s .
+\end{equation}
+
+\begin{lemma}\label{lem:recover}
+Take \(m\) independent uniform \(s\)-subsets \(X_i\) of
+\(\{1,\ldots,d\}\), allowing repetition. Join two vertices when
+some \(X_i\) contains both. With probability greater than \(1/2\)
+the \(X_i\) are distinct and are precisely the \(s\)-cliques.
+\end{lemma}
+
+\begin{proof}
+Fix a candidate \(S\) of size \(s\) and \(f\) test pairs in \(S\).
+For a fresh draw \(X\) put \(r=|X\cap S|\). Count the test pairs
+inside \(X\) by \(Z\), setting \(Z=0\) when \(r\) exceeds a cutoff.
+Use either all pairs with cutoff \(\floor{s/2}\), or the cross
+pairs of a split \(S=A\sqcup B\), with \(a=|A|>s/2\),
+\(b=|B|\ge1\) and cutoff \(a\). For \(r\ge3\),
+\(Z\le(s/4+2)(r-2)\). Indeed in the two cases before truncation
+we use, respectively,
+\[
+ \frac{\binom r2}{r-2}=\frac{r+1}{2}+\frac1{r-2},\qquad
+ \frac{r^2}{4(r-2)}=\frac r4+\frac12+\frac1{r-2}.
+\]
+A specified \(r\)-subset lies in \(X\) with probability at most
+\((s/d)^r\), by sampling without replacement within a draw.
+For \(r\le1\) the increment \(2^Z-1\) vanishes. For \(r=2\) its
+contribution to \(m\,\mathbb E(2^Z-1)\) is at most
+\(mf(s/d)^2\le f/128\). For each \(r\ge3\) the contribution is
+at most
+\[
+ m\binom sr(s/d)^r2^{(s/4+2)(r-2)}
+ \le s^{2r}d^{2-r}2^{(7t/4+2)(r-2)}
+ \le 2^{-t(r-2)/8},
+\]
+using \(\log_2 s\le t/64\) and \((4t-64)(r-2)\ge tr\).
+The geometric tail sums to less than one. By independence and
+Markov's inequality, for \(M\le m\) fresh draws,
+\begin{equation}\label{eq:test}
+ \Pr\left(\sum_{i=1}^M Z_i\ge f\right)
+ \le 2^{-f}(\mathbb E\,2^Z)^M\le 2^{-63f/64+2},
+\end{equation}
+where \(1+x\le2^{2x}\) for \(x\ge0\).
+
+Call a clique extra if it is none of the draws. If every intersection
+with an extra \(S\) has size at most \(s/2\), all pairs must be
+covered in the first test. The union bound over \(S\) costs at most
+\(2^{2ts-63\binom s2/64+2}\le2^{-t}\).
+
+Otherwise sum over the labels \(i\) that could realize a largest
+intersection, allowing ties. Condition only on \(X_i=x\).
+For each \(1\le b<s/2\) there are at most \((sd)^b\) candidates
+\(S\) differing from \(x\) by \(b\) deletions and \(b\) additions.
+Take \(A=S\cap x\) and \(B=S\setminus x\). On the event in question
+no other draw meets \(S\) in more than \(a=s-b\) points and the
+\(ab\) cross pairs must all be covered by those draws. Thus this
+event implies the truncated test in \eqref{eq:test}. The test alone
+uses the original \(m-1\) independent draws, without conditioning on
+maximality. Paying at most \(d^2\) for the label, the base-two
+logarithm of the probability bound for this \(b\) is at most
+\[
+ (4+2b)t+b\log_2 s-63ab/64+2\le-tb/2.
+\]
+Indeed \(ab-(4+2b)t-(t-1)b=(b-1)(4t-b)\ge0\) even at \(b=1\),
+and \(b\log_2s+ab/64\le tb/8\).
+
+Finally repetitions cost at most
+\(m^2/\binom ds\le d^4(s/d)^s\le2^{-t}\). The failure probability
+is at most \(2^{1-t}+1/(2^{t/2}-1)<1/2\).
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:growth} and the exponent in Theorem~\ref{thm:waring}]
+For every successful list form the positive definite matrix
+\[
+       G=I_d+\sum_{i=1}^m\mathbf1_{X_i}\mathbf1_{X_i}\tp .
+\]
+Its trace is \(L=ms+d\). The positive off-diagonal graph of \(G\)
+recovers the unordered family, so at most \(m!\) successful lists
+give the same \(G\). Since \(m\le 2^{4t}\le2^s\), the number of
+distinct Grams is at least
+\[
+              \frac{\binom ds^m}{2m!}\ge \frac12(d/(2s))^{ms}.
+\]
+By \eqref{eq:signed} the number admitting at most \(H\) rows is
+bounded above by
+\[
+ [6(1+d/(256s))]^L\le(d/(16s))^{ms+d}\le(d/(8s))^{ms},
+\]
+since \(d^d=2^{2td}\le2^{ms}\) by \eqref{eq:sizes}.
+The latter count is strictly smaller. Integrality of length gives
+\(g_{\Z}(4^t)>m/256\ge d^2/(65536s^2)\).
+For general dimension \(D\ge4^{1024}\), take \(t=\floor{\log_4 D}\)
+and append an identity block. Restriction of columns recovers the
+old Gram. As \(4^t>D/4\) and \(s\le(7/2)\log_2D\), this gives
+\eqref{eq:growth} with \(65536\cdot16\cdot49/4=12845056\).
+Together with the upper bound proved in Section~\ref{sec:trace},
+the two logarithms are \(2\log D+O(\log\log D)\), proving the limit.
+\end{proof}
+
+\subsection{What fixed uniformity gives}
+Bresler, Guo and Polyanskiy \cite[Theorems 1.3 and 2.1]{BGP}
+prove exact reconstruction of random uniform hypergraphs from
+their graph projections in a sparse range. Morgan and Guo
+\cite[Theorem 1.1]{MG} bound relative expected error in a
+heterogeneous model. For clarity, the exponent lower bound alone
+also follows by combining the former result with \eqref{eq:signed}.
+
+Fix \(k\ge8\), put \(N_0=\binom nk\), and take independent edges
+with probability \(p=n^{-k+1+\delta}\), \(\delta=1-4/k<(k-3)/k\).
+With probability tending to one, exact decoding in \cite{BGP}
+succeeds and the edge count lies between \(N_0p/2\) and \(2N_0p\),
+since its variance is at most its mean. Fix the decoder's random
+bits if needed. Conditioning on the count, some layer
+\(m\asymp_k n^{2-4/k}\) has at least half its members correctly
+decoded. Those members have distinct projections. Adding identity
+rows gives Grams of trace \(L=km+n\) with logarithmic count at least
+\[
+ \log\left(\tfrac12\binom{N_0}m\right)
+ \ge (k-2+4/k+o(1))m\log n .
+\]
+For \(H=\floor{n^{2-6/k}}\), \eqref{eq:signed} gives logarithmic
+count at most \(L\log(6(1+Hn/L))\le(k-2+o(1))m\log n\).
+Thus \(g_{\Z}(n)>n^{2-6/k}\) eventually for every fixed \(k\).
+Take the lower limit in \(n\) before letting \(k\) grow.
+This deduction adds the signed comparison to the recovery theorem.
+The fixed-\(k\) asymptotic gives no uniform estimate at
+\(k\asymp\log n\), which is the point of Lemma~\ref{lem:recover}.
 
 \section{A primitive integral Gram factor}\label{sec:construction}
 
@@ -415,7 +720,7 @@ takes \(cI_2\) to a Gram of determinant \(c^2\) and trace
 radix from the dual basis, varying it with the pivot.
 
 \begin{lemma}\label{lem:digits}
-Suppose \(q_d\le1/T\). At step \(i=d+1-j\) let \(p\) be any
+Use \eqref{eq:table}. Suppose \(q_d\le1/T\). At step \(i=d+1-j\) let \(p\) be any
 positive integer with \(p\le1/z_j\), and set
 \begin{equation}\label{eq:radix}
         R_j=\frac1{M q_j},\qquad
@@ -463,6 +768,66 @@ For the first line of \eqref{eq:table}, take \(B=2\). Then
 For the second line \(R_j\ge B_0^2\), so \(B=B_0\) gives
 \(\log_{B^2}(4Md)\le t\). The estimate \eqref{eq:number} applies as soon as the
 current pivot is known, independently of future pivots.
+\end{proof}
+
+\begin{lemma}[Shorter pivot]\label{lem:short}
+Under \eqref{eq:short}, assume \(q_d\le1/T\) and take \(p,b\)
+as in \eqref{eq:radix} and Lemma~\ref{lem:digits}. There is a
+vector \(x\in\Z^h\) with \(x_1=1\), \(x\tp x=p\), such that
+its integral orthogonal kernel has a basis with orthogonalized
+squared lengths \(\kappa_i\le17b^2\). In particular
+\(\kappa_i q_j\le17/M\). Every prefix uses at most \(H\) rows.
+\end{lemma}
+
+\begin{proof}
+Now \(b\ge B_1\ge4\) and \(b^2\le R_j<(b+1)^2\le4b^2\).
+Choose \(a\) by
+\[
+       b^{2a-2}\le p<b^{2a},\qquad p\le4M b^2 q_j/z_j .
+\]
+Start with \(x_1=1\) and \(x_i=\floor{b^{i-1}/2}\) for
+\(2\le i\le a\). When \(a\ge3\), increase each of \(x_2,x_3\)
+by zero or one to make the remainder \(p-\sum_{i=1}^a x_i^2\)
+equal to \(1\) or \(2\bmod4\). Indeed the two square residues
+can be chosen independently in \(\{0,1\}\), and subtracting
+\(0,1\) or \(2\) from any residue reaches the required set.
+The prefix satisfies
+\(b^{i-1}/4\le x_i\le3b^{i-1}/4\) for \(2\le i\le a\).
+For \(a\ge2\),
+\[
+ \sum_{i=1}^a x_i^2\le1+\frac9{16}\frac{b^{2a-2}}{1-b^{-2}}
+       \le1+\frac35 b^{2a-2}\le b^{2a-2}\le p .
+\]
+For \(a=1\) the prefix has norm squared one. Append three squares
+by Legendre's theorem when \(a\ge3\), as the remainder cannot have
+the form \(4^u(8v+7)\). For \(a\le2\) append four squares by
+Lagrange's theorem. Delete zero entries.
+
+Set \(S_i=\sum_{l\le i}x_l^2\). Since \(x_1=1\), the vectors
+\(k_i=e_i-x_i e_1\), \(2\le i\le h\), form a basis of the full
+integral kernel, by reading the last \(h-1\) coordinates. The
+previous kernel vectors span the perpendicular to the preceding
+prefix within its coordinates. Projecting \(k_i\) off them gives
+\[
+                        \kappa_i=1+x_i^2/S_{i-1}.
+\]
+For the second prefix entry use \(S_1=1\), and for subsequent
+prefix entries \(x_i^2/S_{i-1}\le9b^2\).
+Each appended square is less than \(b^{2a}\) and
+\(S_{i-1}\ge b^{2a-2}/16\), also for \(a=1\).
+This proves the claimed bound, including the empty kernel for
+\(p=1\). It is the orthogonalized lengths that allow one to use
+a single tail of squares.
+
+For \(a\ge3\), \(b^{2(a-2)}\le4M q_j/z_j\), so
+\[
+              h\le a+3\le5+\log_{B_1^2}(4M q_j/z_j).
+\]
+For \(a\le2\) the same bound follows from \(h\le6\) and
+\(B_1^2\le4M\), using \(4Md\le M^2\) and \(t\ge2\).
+The logarithms of \(q_j/z_j\) are nonnegative.
+By \eqref{eq:record} the sum over any prefix is at most
+\(5d+d\log_{B_1^2}(4Md)\le(t+5)d\).
 \end{proof}
 
 \subsection{Choosing the integral columns}\label{sec:round}
@@ -582,7 +947,8 @@ As long as \(0\preceq S\prec I\), this form is positive definite.
 Taking \(a_i=1\) and later coordinates zero, and comparing with
 \(S=0\), gives \(0<p\le1/z_j\).
 
-Choose \(x\) by Lemma~\ref{lem:digits} and seek a block of columns
+Choose \(x\) by Lemma~\ref{lem:digits} or Lemma~\ref{lem:short}
+as appropriate, and seek a block of columns
 \([\,0\ \ x\ \ Y\,]\), with the first \(i-1\) columns zero and
 \(x\tp Y=c\tp\). Start with \(Y=e_1c\tp\). Define a map
 \(W:V\to x^\perp\) by setting it equal to zero on
@@ -606,25 +972,29 @@ on the original space.
 The possible changes of \(W\) have integral basis \(k_u\otimes y_l\)
 for \(2\le u\le h\), \(1\le l<j\). Indeed each trailing column
 can be changed independently by a kernel vector, and the indicated
-\(y_l\) are its coordinate functionals in reverse order. The
-orthogonalized tensor lengths squared are bounded by
-\((b^2+1)q_j\le5/M\). Apply Lemmas~\ref{lem:row} and
-\ref{lem:barrier} successively with
+\(y_l\) are its coordinate functionals in reverse order.
+For \eqref{eq:table} the orthogonalized tensor lengths squared
+are bounded by \((b^2+1)q_j\le5/M\). For \eqref{eq:short}
+the bound is \(\kappa_u q_j\le17/M\). In each case apply
+Lemmas~\ref{lem:row} and \ref{lem:barrier} successively with
+\(\lambda_{\rm initial}=1/2\), \(C=2d\), and
 \[
-  \eta=5/M,\qquad \lambda_{\rm initial}=1/2,\qquad
-  C=2d,\qquad \delta=4/M .
+ \begin{array}{c|cc|c}
+ &\eta&\delta&(\eta/4)(C+1/\delta)\\ \hline
+ \eqref{eq:table}&5/M&4/M&(5/4)(2d/M+1/4)\\
+ \eqref{eq:short}&17/M&16/M&(17/4)(2d/M+1/16)
+ \end{array}
 \]
-The initial potential is \(2d\), and the left side of
-\eqref{eq:budget} is \(5(2d+M/4)/(4M)<1\).
-Each output axis contributes a row \(w\), and their outer products
-sum to \(W^*W\). An empty trailing space contributes only zero rows.
+Both entries in the last column are strictly below one. The initial
+potential is \(2d\). Each output axis contributes a row \(w\),
+and the outer products sum to \(W^*W\). An empty trailing space
+contributes only zero rows.
 
-Each block uses \(h-1\) barrier steps and \(h\) integral rows.
-Lemma~\ref{lem:digits} applies to every prefix, including the block
-just started. Since \(64H\le M\) in both lines of \eqref{eq:table},
-\[
-                \lambda\le\tfrac12+4H/M\le\tfrac9{16}.
-\]
+A block uses at most \(h-1\) barrier steps and \(h\) integral rows.
+The corresponding pivot lemma bounds every prefix, including the
+block just started. For \eqref{eq:table}, \(64H\le M\) gives
+\(\lambda\le1/2+4H/M\le9/16\). For \eqref{eq:short},
+\(\lambda\le1/2+16H/M=1/2+16/2^{20}<1\).
 Thus \(S\prec I\) throughout. This justifies the next positive
 pivot in \eqref{eq:minimize} and completes the induction. Gram
 subtraction has used only integer entries. At the end the residual
@@ -650,7 +1020,8 @@ Thus both inverse traces and every comparison are rational.
 The floors and ceilings in the radix formulas use integer powers.
 
 \begin{proposition}\label{prop:bits}
-For the small threshold or for fixed \(t\), given a compatible
+For \eqref{eq:table}, at the small threshold or for fixed \(t\),
+given a compatible
 projected shortest basis and four-square witnesses for the digits
 as they arise, the construction in part \textup{(1)} has deterministic
 bit cost polynomial in \(d\) and the bit length of the supplied data.
@@ -684,9 +1055,11 @@ of earlier inverses do not enter as input to subsequent inversions.
 The same minor bound now applies to each score.
 \end{proof}
 
-Enumeration of the shortest projections and of four-square
-witnesses gives a terminating deterministic procedure without
-auxiliary data. Proposition~\ref{prop:bits} leaves open a polynomial-time
+For \eqref{eq:table}, enumeration of the shortest projections and
+of four-square witnesses gives a terminating deterministic procedure
+without auxiliary data. The same rational comparisons apply to
+\eqref{eq:short}, with an additional three-square search when
+\(a\ge3\) in Lemma~\ref{lem:short}. Proposition~\ref{prop:bits} leaves open a polynomial-time
 construction from an arbitrary Gram matrix alone.
 
 \begin{example}[A strictly non-nearest decision]\label{ex:far}
@@ -788,7 +1161,8 @@ Rank zero takes no rows.
 If \(d\le s\) is a failing rank, the first line of
 \eqref{eq:table} forces \(s<4096d^2L_d\le4096d^2L_s\).
 For \(d>s\) the strict inequality in \eqref{eq:phi} is immediate.
-Finally \(B_0\) in the parameter table is at most
+For \eqref{eq:short} use \(B_1\le4(4Md)^{1/(2t)}\) with \(M\)
+linear in \(d\) for fixed \(t\). Finally \(B_0\) in the parameter table is at most
 \(2(16384td^2)^{1/(2t)}\), which gives the asserted powers of \(d\).
 \end{proof}
 
@@ -817,7 +1191,7 @@ Represent the restrictions to the real span of \(U\) by vectors
 Each nonzero summand in the latter sum is at least \(\mu(U^*)\).
 \end{proof}
 
-\begin{proof}[Proof of the integer assertion of Theorem~\ref{thm:waring}]
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:waring}]
 We induct on the rank \(r\) of the column lattice
 \(\Lambda\subset I_N\) of the given matrix. The case \(r=0\) is
 immediate. For \(r>0\) put \(M_r=4096rL_r\), so \(W(r)=rM_r\).
@@ -830,14 +1204,14 @@ Otherwise take any \(j\) with \(z_j>1/M_r\). On \(U=U_j\) of
 rank \(\ell=r+1-j\) the squared dual minimum is exactly \(z_j\).
 Keep every original row whose corresponding coordinate is nonzero
 on \(U\). By Lemma~\ref{lem:support} their number is at most
-\(\ell/z_j<\ell M_r\). The projection to the \emph{other} coordinate slots
+\(\ell/z_j<\ell M_r\). Projection to the remaining coordinates
 annihilates \(U\), so its image on \(\Lambda\) has rank
 \(r'\le r-\ell\). Apply the induction hypothesis to the projected
 columns in their own Euclidean metric. This uses \(W(r')\) rows,
 with any new dual basis computed in the image lattice.
 
 The original Gram is the sum of the Grams on these two sets of
-slots. Keeping whole rows preserves every mixed entry, and
+coordinates. Keeping whole rows preserves every mixed entry, and
 \[
              \ell M_r+W(r')\le(\ell+r')M_r\le rM_r .
 \]
@@ -846,7 +1220,361 @@ stated uniform bound. In particular a failure at the first dual
 vector allows us to apply \eqref{eq:support} to the entire lattice.
 \end{proof}
 
-\section{Two limitations of the estimates}\label{sec:limits}
+\section{Orders attaining the bilinear bound}\label{sec:extreme}
+
+The upper bound \eqref{eq:bridge} is a specialization at a basis.
+To reverse it, we choose bases along which any given quadratic
+relation eventually fails. There are always relations at each
+individual basis in degree \(e>1\). The point is to bound all
+competitors for a fixed polynomial before passing to the limit.
+
+\subsection{A criterion for preserving length}
+Fix \(e\) and take a sequence of totally real orders of degree \(e\)
+with integral bases \(\beta=(1,\beta_1,\ldots,\beta_{e-1})\tp\).
+Number the embeddings \(\sigma_0,\ldots,\sigma_{e-1}\) and put
+\[
+ D_T=\operatorname{diag}(1,T^{-1},\ldots,T^{-1}),\qquad
+ V=D_T(\sigma_j\beta_i)_{0\le j,i<e},\qquad \beta_0=1 .
+\]
+
+\begin{lemma}\label{lem:special}
+Suppose \(T\to\infty\), both \(V\) and \(V^{-1}\) stay bounded,
+and for every fixed nonzero integral homogeneous quadratic \(F\)
+in \(e\) variables one eventually has \(F(\beta)\ne0\).
+Then for every fixed integral sum \(P(X,Y)\) of bilinear squares,
+eventually every decomposition of \(P(X,\beta)\) over the order
+lifts to a decomposition of \(P(X,Y)\) over \(\Z\).
+In particular \(g_R(r)=B(r,e)\) eventually for each fixed \(r\).
+\end{lemma}
+
+\begin{proof}
+Write any competing linear forms as \(X\tp C_\nu\beta\) in the
+given basis, with \(C_\nu\) integral. Let \(u_i\) be the coordinate
+vectors of the \(X\)-space. Evaluation at \(u_i\) in all real
+embeddings gives
+\begin{align*}
+ \sum_{\nu,i}\norm{VC_\nu\tp u_i}^2
+ &=\sum_{i,j}(D_T)_{jj}^2 P(u_i,\sigma_j\beta)\\
+ &=\sum_{i,j}P(u_i,(D_T)_{jj}\sigma_j\beta)=O_P(1).
+\end{align*}
+In the last sum the second arguments are the transposed rows of
+\(V\). Multiplying the bound by \(\norm{V^{-1}}_{\rm op}^2\)
+bounds \(\sum_\nu\norm{C_\nu}_F^2\) for the Frobenius norm,
+independently of the number of summands. Every nonzero matrix
+costs at least one, so deleting zeros leaves finitely many possible
+lists. If \(\sum_\nu(X\tp C_\nu Y)^2\ne P(X,Y)\), the difference
+has some nonzero integral quadratic coefficient in \(Y\) at a
+monomial \(X_iX_j\). By hypothesis that coefficient eventually
+does not vanish at \(\beta\). Take the maximum of the finitely
+many thresholds. Applying this result to an extremizer for
+\(B(r,e)\) proves equality in \eqref{eq:bridge}. The same reasoning
+works for any fixed finite list of polynomials.
+\end{proof}
+
+In each application the first row of \(V\) is bounded and its
+first entry is one. Below that entry the first column tends to zero
+and the lower right block tends to a nonsingular matrix. Expanding
+the determinant along the first column gives a uniform bound on the
+inverse by cofactors, even when the first row does not converge.
+
+\subsection{Orders in a fixed field}
+Take an integral basis \(1,\omega_1,\ldots,\omega_{e-1}\) of
+\(\OO_K\). Such a basis exists since \(1\) is primitive, as a
+rational algebraic integer belongs to \(\Z\). Write
+\(\omega=(\omega_i)_{i\ge1}\) as a column and set
+\[
+ a_i=\floor{m\sigma_0\omega_i},\qquad
+ \beta_i=m\omega_i-a_i,\qquad T=m .
+\]
+This is an integral shear of the basis \(1,m\omega_i\) of
+\(R_m=\Z+m\OO_K\). Its index in \(\OO_K\) is \(m^{e-1}\),
+so \(R_m\) is nonmaximal for \(e,m>1\).
+The lower right block tends to
+\((\sigma_j\omega_i-\sigma_0\omega_i)_{j,i\ge1}\), invertible by
+subtracting row zero from each other row of the original nonsingular
+embedding matrix.
+
+After multiplying by two if needed, a fixed quadratic relation has
+the form
+\[
+ c+2v\tp(m\omega-a)+(m\omega-a)\tp A(m\omega-a)=0
+\]
+with integral \(c,v,A\) and \(A=A\tp\). Let \(z\) be the vector
+of nonconstant coefficients of \(\omega\tp A\omega\) in the
+original basis. Comparing those coefficients gives
+\(m^2z+2mv-2mAa=0\). If this held along an unbounded subsequence,
+division by \(m^2\) would give \(z=2A\sigma_0\omega\).
+Independence of \(1,\sigma_0\omega_i\) over \(\Q\) forces each
+row of \(A\) to vanish, then \(v=0\) and \(c=0\).
+Lemma~\ref{lem:special} now applies along all positive integers
+\(m\). Degree one is immediate.
+
+\subsection{Cyclic maximal orders and the choice of conductors}
+For \(e=2\) take distinct primes \(p\equiv1\bmod4\) tending to
+infinity. Given a finite list, an odd prime divisor of four times
+the square of its product plus one lies outside the list and
+admits a square root of \(-1\). The real quadratic field of
+conductor \(p\) has basis \(1,(1+\sqrt p)/2\) for its maximal
+order. Subtract the floor at the first embedding from the second
+basis element. Its conjugate is \(-\sqrt p+O(1)\), so the inverse
+condition holds with \(T=\sqrt p\). Dividing any recurring
+quadratic relation at that conjugate by \(p\) kills the coefficient
+of the square in the limit. The remaining linear relation is trivial
+by basis independence. This proves the assertion in degree two.
+
+For \(e>2\) put \(\zeta=\exp(2\pi i/e)\), \(F=\Q(\zeta)\),
+\(f=\varphi(e)\) and \(U_e=(\Z/e\Z)^\times\).
+Write \(\rho_a(\zeta)=\zeta^a\) for \(a\in U_e\).
+Use one complex coordinate per conjugate pair of embeddings of
+\(F\), including the identity. We use the standard facts on
+cyclotomic integers, splitting and ramification \cite[Chapter 2]{Wash}.
+
+\begin{lemma}\label{lem:sieve}
+In these coordinates prescribe arbitrary limiting directions on the
+unit circles. There is a sequence \(\alpha\in\OO_F\) congruent to
+\(1\bmod 2e\OO_F\) with all conjugate moduli tending to infinity
+in those directions and with pairwise coprime positive squarefree
+norms \(N=N_{F/\Q}(\alpha)\).
+\end{lemma}
+
+\begin{proof}
+Fix open arcs and a bounded open box \(U\) of positive volume in
+the real \(f\)-dimensional space, with closure avoiding every
+coordinate hyperplane and directions in those arcs. Fix a multiple
+\(M\) of \(2e\) and of all currently excluded primes. Count
+\(\alpha\) in \(XU\) in the class \(1\bmod M\OO_F\), of index
+\(M^f\). This prevents divisibility of the norm by any prime of \(M\).
+
+At any remaining prime \(p\), the condition \(p^2\mid N\) depends
+only on the class modulo \(p^2\OO_F\), since the norm is a
+multiplication determinant. The identity
+\(v_p(N)=\sum_{\mathfrak p\mid p}f_{\mathfrak p}v_{\mathfrak p}(\alpha)\)
+shows that a bad point belongs to a prime of residue degree at least
+two or to a product of two degree-one primes, allowing a square.
+These at most \(f+f^2\) ideals contain \(p^2\OO_F\) and have index
+at least \(p^2\). Thus the bad density is at most
+\((f+f^2)/p^2\), and the good density is positive by the class of
+one. The product of the good densities is positive. For fixed
+cutoff \(Y\), the Chinese remainder theorem and lattice counting
+in the dilated box give a main term at least \(cX^f\), with
+\(c>0\) independent of \(Y\), and error \(o_Y(X^f)\).
+Indeed, for each residue class only fundamental domains meeting
+the boundary contribute to the error.
+
+For each covering ideal \(I\), every nonzero difference \(v\in I\)
+has \(p^2\le N(I)\le |N_{F/\Q}(v)|\le\norm v^f\).
+Packing disjoint balls of radius \(p^{2/f}/2\) gives
+\(O_U((1+X/p^{2/f})^f)\) points per ideal. A bad point in
+\(XU\) requires \(p^2\le C_U X^f\), as zero is excluded. Hence
+this bound is \(O_U(X^f/p^2)\). The tail over \(p>Y\) costs
+\(O_U(X^f/Y)\). Choose \(Y\) large and then \(X\) large.
+At each successive choice shrink the arcs, exclude the primes
+already used and take \(X\) large enough for all moduli to grow.
+No uniform estimate over the shrinking boxes is needed.
+\end{proof}
+
+For every \(p\mid N\) there is exactly one prime \(\mathfrak p_p\)
+above \(p\) in \((\alpha)\), of degree one and exponent one.
+Since \(p\nmid 2e\), the factors \(\Phi_b\) for \(b\mid e\) of
+\(Z^e-1\) have disjoint roots modulo \(p\). Thus \(\zeta\) reduces
+to a root of exact order \(e\) in \(\F_p\), so \(p\equiv1\bmod e\)
+and \(p\) splits completely. Multiplication by \(\alpha\) is the
+identity modulo \(2e\), whence \(N\equiv1\bmod 2e\).
+
+\subsection{Periods as a basis of the maximal order}
+Define \(\chi_p:\F_p^\times\to\la\zeta\ra\) and the product
+character \(\chi\) on \((\Z/N\Z)^\times\) by
+\begin{equation}\label{eq:local}
+ \chi_p(x)\equiv x^{-(p-1)/e}\pmod{\mathfrak p_p},\qquad
+ \chi=\prod_{p\mid N}\chi_p .
+\end{equation}
+Reduction identifies \(\la\zeta\ra\) with the subgroup of order
+\(e\), so each character is onto. Every power \(1\le h<e\)
+is nontrivial at every \(p\mid N\), including nonunit \(h\bmod e\).
+We have \(\chi(-1)=1\), automatically for odd \(e\). For even
+\(e\), write \(p=1+eu_p\). Since \(2e\mid e^2\),
+\(N\equiv1+e\sum u_p\bmod 2e\), so the local signs
+\((-1)^{u_p}\) multiply to one.
+
+Put \(\zeta_N=\exp(2\pi i/N)\) and
+\(K=\Q(\zeta_N)^{\ker\chi}\). This field is cyclic of degree \(e\)
+and totally real, since complex conjugation lies in the kernel.
+The inertia at \(p\mid N\) is the full \(p\)-factor in the Chinese
+remainder decomposition. Indeed the \(p\)-cyclotomic field is
+totally ramified and the complementary cyclotomic field unramified
+there. The inertia maps onto the quotient. Thus every \(p\mid N\)
+ramifies in \(K\), whose conductor divides the squarefree \(N\)
+and therefore equals \(N\). Disjoint ramification sets distinguish
+the fields.
+
+Define the periods and their Fourier coefficients by
+\[
+ \eta_i=\sum_{\substack{x\in(\Z/N\Z)^\times\\\chi(x)=\zeta^i}}\zeta_N^x,
+ \qquad \tau_h=\sum_{i\bmod e}\zeta^{hi}\eta_i .
+\]
+At a prime \(p\) the powers \(\zeta_p,\ldots,\zeta_p^{p-1}\)
+form an integral basis since \(1=-\sum_{i=1}^{p-1}\zeta_p^i\).
+For squarefree \(N\), the Chinese remainder theorem expresses each
+power of \(\zeta_N\) as a product of local powers with fixed unit
+twists on the exponents. Eliminate each zero local exponent by the
+prime relation. The primitive powers indexed by the units modulo
+\(N\) therefore span \(\Z[\zeta_N]=\OO_{\Q(\zeta_N)}\), and
+their cardinality is \(\varphi(N)\). In this permutation basis
+invariance means that the integral coefficients are constant on
+each orbit. Since \(\OO_{\Q(\zeta_N)}\cap K=\OO_K\), the orbit
+sums \(\eta_i\) form a basis of the full maximal order.
+Their sum is \((-1)^{\omega(N)}\), where \(\omega(N)\) counts
+the prime factors, by the same local relations. Replacing \(\eta_0\)
+by one has determinant \(\pm1\).
+
+Number the embeddings by \(\sigma_j\eta_i=\eta_{i+j}\) and take
+the further integral shear
+\[
+ \beta_0=1,\qquad \beta_i=\eta_i-\floor{\eta_i}\quad(1\le i<e),
+ \qquad T=\sqrt N ,
+\]
+with floors at the identity. For every \(1\le h<e\),
+\(|\tau_h|=\sqrt N\). Indeed the Chinese remainder decomposition
+factors \(\tau_h\) into the prime Gauss sums for \(\chi_p^h\)
+times \(e\)-th roots of unity from the twists. For a nontrivial
+local character \(\psi\), expanding the squared modulus with
+\(x=ty\) gives
+\[
+ \left|\sum_{x\ne0}\psi(x)\zeta_p^x\right|^2
+   =\sum_{t\ne0}\psi(t)\sum_{y\ne0}\zeta_p^{(t-1)y}=p ,
+\]
+since the inner sum is \(p-1\) at \(1\) and \(-1\) elsewhere.
+The same modulus holds after every conjugation.
+
+\subsection{Valuations and limiting phases}
+Write \([b]_e\) for the least nonnegative residue of \(b\).
+For every \(1\le h<e\) we claim
+\begin{equation}\label{eq:gauss}
+ \tau_h^e=\epsilon_h\prod_{a\in U_e}
+            (\rho_a\alpha)^{[h a^{-1}]_e},
+ \qquad \epsilon_h\text{ a root of unity in }F .
+\end{equation}
+We include the prime-field calculation underlying Stickelberger's
+factorization to fix the sign and inverse in the exponent.
+
+As \((N,e)=1\), the automorphisms over \(F\) acting by
+\(\zeta_N\mapsto\zeta_N^u\) multiply \(\tau_h\) by
+\(\chi(u)^{-h}\). Thus \(\tau_h^e\in F\), and likewise each
+local \(e\)-th power lies in \(F\). At \(\rho_a\mathfrak p_p\)
+one must apply \(\rho_a^{-1}\) before reducing at \(\mathfrak p_p\).
+Consequently \eqref{eq:local} reduces \(\chi_p(x)^h\) to
+\(x^{-k}\), where
+\[
+         j=[ha^{-1}]_e\in\{1,\ldots,e-1\},\qquad
+         k=(p-1)j/e\in\{1,\ldots,p-2\}.
+\]
+The base completion is \(\Q_p\). In the extension by
+\(\zeta_p\), put \(\pi=\zeta_p-1\) and normalize \(v(\pi)=1\).
+The polynomial \(((1+Z)^p-1)/Z\) is Eisenstein, so \(v(p)=p-1\).
+The coefficient at \(\pi^\ell\) in the expansion of
+\(\sum_{x=1}^{p-1}\chi_p(x)^h(1+\pi)^x\) reduces to
+\[
+                  \sum_{x=1}^{p-1}x^{-k}\binom x\ell .
+\]
+For \(\ell<k\) the powers lie between \(-k\) and \(-1\), hence
+all sum to zero. Such a coefficient has valuation at least \(p-1\)
+because it lies in the base field. Its term therefore has order
+strictly greater than \(k\). At \(\ell=k\) the constant power
+contributes \(-1/k!\ne0\), and all higher terms have order
+greater than \(k\). This gives valuation \(k\), hence base valuation
+\(ek/(p-1)=j\) for the \(e\)-th power. Other local factors are
+units here by their squared modulus identities. The twists are units
+and there are no other prime divisors by integrality and
+\(\tau_h\overline{\tau_h}=N\).
+
+The ideals \((\rho_a\alpha)\) use distinct primes over each \(p\)
+by complete splitting. This proves equality of ideals in
+\eqref{eq:gauss}. The exponents at \(a,-a\) add to \(e\), even
+for \(h=e/2\) in even degree. Every embedding permutes the pairs,
+so the product has modulus \(N^{e/2}\) at every embedding, as
+does the left side. Their quotient is a unit whose powers lie in
+a compact subset of the Minkowski lattice of \(\OO_F\). It is
+therefore a root of unity, with only finitely many possibilities
+for fixed \(e\).
+
+Choose \(\theta\) so that \(z=\exp(2i\theta/e)\) is transcendental,
+possible by countability. Apply Lemma~\ref{lem:sieve} with identity
+direction \(\exp(i\theta)\) and all other chosen directions one.
+Pass to a single subsequence on which the finitely many
+\(\epsilon_h\) are constant and all \(\tau_h/\sqrt N\) converge.
+The pair \(1,-1\) contributes limiting phase
+\(\exp(i(2h-e)\theta)\) in \eqref{eq:gauss}. Thus
+\begin{equation}\label{eq:phase}
+ t_h:=\lim\frac{\tau_h}{\sqrt N}
+     =\xi_h\exp(i(2h-e)\theta/e)
+\end{equation}
+for roots of unity \(\xi_h\). We need no independent choice of these
+roots.
+
+\subsection{Separation in every degree}
+Fourier inversion in the difference \(\eta_{i+j}-\eta_i\) cancels
+the constant mode. The floor changes the difference by a bounded
+quantity. For \(1\le i,j<e\) it follows that
+\begin{equation}\label{eq:period-limit}
+ W_{ji}:=\lim\frac{\sigma_j\beta_i}{\sqrt N}
+   =\frac1e\sum_{h=1}^{e-1}(\zeta^{-hj}-1)t_h\zeta^{-hi}.
+\end{equation}
+The matrix \((\zeta^{-hj}-1)_{j,h\ne0}\) is invertible, since a
+linear combination of nonconstant characters equal to its value
+at zero everywhere must vanish. The matrix \(U=(\zeta^{-hi})_{h,i\ne0}\)
+is also invertible. A kernel vector would give a polynomial with
+zero constant term of degree at most \(e-1\) vanishing at all
+nonidentity \(e\)-th roots. Divisibility by \(1+Z+\cdots+Z^{e-1}\)
+forces zero. This uses all nonidentity roots, including the
+imprimitive ones. By \eqref{eq:phase} every \(t_h\ne0\), so \(W\)
+is invertible and the inverse bound of Lemma~\ref{lem:special} holds.
+
+Suppose a fixed integral quadratic relation vanishes infinitely
+often on this sequence. Let \(A\) be its symmetric rational matrix
+on the nonconstant coordinates. Divide the embedded equations by
+\(N\) and pass to the limit. Constant and linear terms disappear,
+leaving \(W_j A W_j\tp=0\) for each row. Include the tautology
+at \(j=0\) with \(W_0=0\). Put \(C=UAU\tp\), with ordinary transpose
+since the relation is polynomial. Substitution yields
+\begin{equation}\label{eq:separate}
+ \sum_{h,k=1}^{e-1} C_{hk}\xi_h\xi_k\,z^{h+k-e}
+       (\zeta^{-hj}-1)(\zeta^{-kj}-1)=0
+                \qquad(j\bmod e).
+\end{equation}
+Multiply by \(z^{e-2}\). All coefficients are algebraic, so
+transcendence separates each \emph{integer} sum \(s=h+k\), even
+when two sums agree modulo \(e\). For fixed \(s\) the coefficient
+vector of the product of character differences is
+\[
+               \mathbf e_0+\mathbf e_{[s]_e}-\mathbf e_h-\mathbf e_k
+\]
+in the basis of characters \(j\mapsto\zeta^{-lj}\).
+Frequency \(h\) is neither zero nor \([s]_e\), since \(k\ne0\bmod e\).
+It occurs for no other unordered pair of this sum, as its partner
+must be \(s-h\). Combining the two orders when \(h\ne k\), its
+coefficient is always \(-2C_{hk}\xi_h\xi_k\). This includes
+\(s=e\), where both positive terms occur at zero, and \(h=k=e/2\).
+No inversion of \(h\) or \(k\) is involved. Thus \(C=0\) and
+\(A=0\). The remaining constant and linear terms vanish only in
+the trivial relation, by basis independence.
+
+For comparison, setting all \(t_h=1\) in \eqref{eq:period-limit}
+gives \(W_{ji}=\mathbf1_{i+j\equiv0\bmod e}\).
+This matrix is invertible but every off-diagonal quadratic monomial
+vanishes on each row. Invertibility alone cannot justify recovery
+from these limit equations.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:extreme}]
+Lemma~\ref{lem:special} gives eventual equality on this one
+sequence for each fixed \(r\), with the maximum of the thresholds
+for any finite list. Together with the fixed-field argument and
+\eqref{eq:bridge} this proves the extremal assertions. Setting
+\(r=1\) and applying Theorem~\ref{thm:waring} proves \eqref{eq:max}.
+The two numerical values follow from the known integer lengths
+in ranks five and six.
+\end{proof}
+
+\section{Obstructions to rounding and representation}\label{sec:limits}
 
 The two factors of rank in \eqref{eq:dual} cannot be reduced
 uniformly by a positive power, even for the first projected vector.
@@ -904,7 +1632,7 @@ An \(s\)-integral representation would give dual vectors with
 so all vanish, a contradiction.
 \end{proof}
 
-The last assertion gives the coarse bound \(\phi(s)\le256s\); the
+The last assertion gives the coarse bound \(\phi(s)\le256s\). The
 sharper bounds of Conway and Sloane \cite{CS} were recalled in the
 introduction. The product \(\mu(\Lambda)z_1\) is invariant under
 scaling of the metric.
@@ -923,16 +1651,196 @@ of its \(h-1\) orthogonalized squared lengths.
 \end{proof}
 
 Thus any construction that clears a growing pivot by kernel relations
-of bounded length needs logarithmically many coordinates. This limits
-our method, not the problem: neither proposition forces a logarithmic
-loss in \(g_{\Z}(d)\) or in \(\phi(s)\). The estimates
-\(g_{\Z}(d)=O(d^2)\) and \(\phi(s)\gg\sqrt s\) remain open, as does a
-cubic squared-minimum threshold for primitive embeddings in linear
-dimension.
+of bounded length needs logarithmically many coordinates.
+These two propositions alone force no logarithmic loss in
+\(g_{\Z}(d)\) or in \(\phi(s)\). We next distinguish the cost of
+the rounding method from an obstruction to representation itself.
+
+\subsection{A restriction on the barrier shifts}
+Let \(d\) be divisible by \(256\), let \(\gamma=1/256\), and let
+\(G_0\) be the Gram of the unimodular lattice of
+Proposition~\ref{prop:code} at rank \(d\). Both this lattice and
+its dual have squared minimum at least \(\gamma d\).
+
+\begin{proposition}\label{prop:budget}
+On \(sG_0\), suppose an elimination satisfying \eqref{eq:minimize}
+uses a fresh primitive pivot \(x_i\) of squared length \(p_i\)
+in \(h_i\) rows at each step. Assume that \(S\preceq\eta I\) in
+the original metric for fixed \(\eta<1\) and that, for fixed \(C\),
+\begin{equation}\label{eq:cost}
+     \sum_{i<d} q_{j-1}\sum_{l=1}^{h_i-1}\kappa_{il}\le C,
+     \qquad j=d+1-i ,
+\end{equation}
+where \(\kappa_{il}\) are the orthogonalized squared lengths
+of any basis of the integral kernel of \(x_i\tp\).
+As \(d,s\to\infty\) these assumptions require \(s\gg d^2\log d\).
+At \(s\asymp d^2\log d\) it requires \(\gg d\log d\) rows.
+With at most \(c_0d\) rows for a fixed \(c_0>1\) and
+\(s\asymp d^{2+\eps}\), \(\eps>0\), it requires
+\(2+\eps\le(c_0-1)\eps\).
+\end{proposition}
+
+\begin{proof}
+The determinant argument of Proposition~\ref{prop:kernel} gives
+\(\prod_l\kappa_{il}=p_i\). Minimization in \eqref{eq:minimize}
+gives \(p_i\ge(1-\eta)/z_j\).
+Now \(\prod_j z_j=s^{-d}\) and \(q_{j-1}\ge z_1\ge\gamma d/s\)
+for \(j\ge2\). Omitting the last pivot omits \(z_1\).
+Writing \(m=\sum_{i<d}(h_i-1)\), the arithmetic-geometric mean
+inequality and \eqref{eq:cost} give
+\[
+ \gamma d\big((1-\eta)s\big)^{d-1}
+     \le (1-\eta)^{d-1}s^d z_1
+     \le \prod_{i<d}p_i
+     \le \left(\frac{Cs}{\gamma d m}\right)^m ,
+\]
+where the last expression is one if \(m=0\).
+For \(A=Cs/(\gamma d)\) the maximum of \(m\log(A/m)\) is
+\(A/\mathrm e\). Taking logarithms first gives \(s\gg d^2\log s\),
+hence \(s\gg d^2\log d\). At \(s\asymp d^2\log d\), a subsequence
+with \(m=o(d\log d)\) would have \(m\log(A/m)=o(d\log d)\),
+which is impossible. With the row cap we have
+\(m\le(c_0-1)d+1\). At \(s\asymp d^{2+\eps}\) this endpoint
+is eventually below \(A/\mathrm e\), so substituting it and
+comparing the coefficients of \(d\log d\) proves the assertion.
+\end{proof}
+
+Condition \eqref{eq:cost} is necessary when each axis is charged
+using the largest available earlier dual pivot. Indeed
+\eqref{eq:budget} with squared step bound \(q_{j-1}\kappa_{il}\)
+requires a shift greater than \(q_{j-1}\kappa_{il}/4\) and the
+total shift is bounded. At \(c_0=20\) the restriction gives
+\(\eps\ge1/9\), compared with \(2/15\) in \eqref{eq:twenty}.
+It does not constrain a method exploiting smaller costs in the
+particular translates encountered.
+
+\subsection{An obstruction for every integral representation}
+\begin{proposition}\label{prop:volume}
+For all sufficiently large \(d\) divisible by \(256\), some integral
+lattice of rank \(d\) and squared minimum \(\gg d^2\log d\) has
+no integral square representation. Further, for fixed \(c_0>1\),
+a sufficient squared-minimum threshold \(C d^{2+\alpha}\) for
+embedding in \(I_{\floor{c_0d}}\) necessarily satisfies
+\[
+                         \alpha\ge\frac1{2(c_0-1)}.
+\]
+Both obstructions hold even for even lattices and without requiring
+primitive embeddings.
+\end{proposition}
+
+\begin{proof}
+Use \(G_0,\gamma\) as above. Set \(D=d(d+1)/2\) and use volume
+in the independent entries of symmetric matrices. For an integer
+\(t>0\) define
+\[
+ \mathcal C=\{E:-tG_0/4\preceq E\preceq tG_0/4\}.
+\]
+We first show
+\begin{equation}\label{eq:volume}
+                  \operatorname{vol}(\mathcal C)
+                \ge \tfrac12(t/(16\sqrt d))^D .
+\end{equation}
+Congruence by \(G_0^{1/2}\) has Jacobian
+\((\det G_0)^{(d+1)/2}=1\). Indeed orthogonal congruence preserves
+the trace metric and hence this volume, and diagonal congruence
+multiplies the independent entries by the squares and pairwise
+products of the diagonal elements.
+
+It suffices therefore to consider \(G_0=I_d\) for this volume.
+Draw the upper triangle of a symmetric matrix \(E\) independently
+and uniformly in \([-1,1]\). For a unit vector \(x\), the squared
+coefficients of \(x\tp Ex\) sum to \(2-\sum x_i^4\le2\).
+By convexity and \(\cosh u\le\exp(u^2/2)\),
+\(\mathbb E\exp(u x\tp Ex)\le\exp(u^2)\).
+Using \(u=\pm2\sqrt d\) bounds the probability that
+\(|x\tp Ex|>4\sqrt d\) by \(2\exp(-4d)\).
+A maximal \(1/4\)-separated set on the unit sphere is a net of
+size at most \(9^d\), by packing balls of radius \(1/8\).
+Approximating a maximizing vector changes the quadratic value
+by at most \(\norm E_{\rm op}/2\). Hence the operator norm is
+at most \(8\sqrt d\) with probability at least \(1/2\) for large
+\(d\). Scaling the cube by \(t/(32\sqrt d)\) gives \eqref{eq:volume}.
+
+Average the number of integral points in translates of
+\(\mathcal C\) over a fundamental domain. Some translate contains
+at least \(\operatorname{vol}(\mathcal C)\) points. Subtract
+one common point from all of them and add \(tG_0\).
+We obtain that many distinct integral Grams with
+\begin{equation}\label{eq:sandwich}
+  (t/2)G_0\preceq G\preceq(3t/2)G_0,\qquad
+                     \mu(G)\ge\gamma dt/2 .
+\end{equation}
+For even diagonals use the sublattice of index \(2^d\) and choose
+\(t\) even. This costs only a factor \(2^d\) in the count.
+
+If \(G=\sum_i a_i a_i\tp\) with \(a_i\in\Z^d\), then
+\[
+ \sum_i\norm{G_0^{-1/2}a_i}^2=\tr(G_0^{-1}G)\le3dt/2.
+\]
+The vectors are in the dual \(G_0^{-1/2}\Z^d\) of
+\(G_0^{1/2}\Z^d\), of squared minimum at least \(\gamma d\).
+Charge each vector the ceiling of its squared length divided by
+\(\gamma d\). Each positive charge is at most twice the unrounded
+value, so their sum is at most \(J=\ceil{3t/\gamma}\). Even with
+no row cap we can remove zero terms and pad to \(H=J\).
+With a prescribed cap pad to that \(H\). The number of possible
+labeled factors is at most
+\begin{equation}\label{eq:few}
+                \binom{H+J}H(1+2\sqrt{J/H})^{Hd}.
+\end{equation}
+The binomial counts charge lists with slack. At charge \(j\)
+packing balls of radius \(\sqrt{\gamma d}/2\) gives at most
+\((1+2\sqrt j)^d\) choices, including one at zero. Apply concavity
+and monotonicity of \(\log(1+2\sqrt x)\) to each list.
+Each factor determines just one labeled Gram.
+
+Use natural logarithms and round \(t\) up to the next even integer.
+At \(t=\delta d\log d+O(1)\), \(H=J\), the logarithm of the lower
+count divided by \(d^2\log d\) tends to \(1/4\), even with the
+index loss. The corresponding upper limit from \eqref{eq:few} is
+at most \(3\delta\log(3)/\gamma\), since the binomial costs
+\(O(J)\) in the logarithm. Take \(\delta=\gamma/100\).
+
+For \(H=\floor{c_0d}\) and \(t=C' d^{1+\alpha}+O(1)\),
+\(\alpha\ge0\), the respective coefficients are
+\(1/4+\alpha/2\) and at most \(c_0\alpha/2\). Indeed the
+logarithm of the binomial is \(O(d\log d)\) for fixed parameters.
+The lower coefficient is larger when
+\(\alpha<1/(2(c_0-1))\). Taking \(C'\) arbitrarily large in
+\eqref{eq:sandwich} rules out every proposed constant \(C\).
+Negative \(\alpha\) are excluded already by the first assertion.
+\end{proof}
+
+The matrices in \eqref{eq:sandwich} need not be divisible entrywise
+by \(t\). These large-minimum examples therefore give no upper bound
+on the Conway--Sloane function \(\phi(t)\). The estimates
+\(g_{\Z}(d)=O(d^2)\), \(\phi(s)\gg\sqrt s\), and a cubic
+squared-minimum threshold for primitive embeddings in linear
+dimension remain open here.
 
 \section{Compression over orders}\label{sec:orders}
 
-We now prove the second assertion of Theorem~\ref{thm:waring}.
+We record the module version of the upper bound from \cite{Chen}.
+The conclusion preserves all ordered pairings, including mixed terms.
+
+\begin{proposition}[Compression of pairings]\label{prop:pairings}
+Let \(R\) be a ring with involution \(*\) whose additive group is free
+of rank \(e\ge1\), for instance an order in a number field or in a
+quaternion algebra. Let \(X\) be a finitely generated right \(R\)-module,
+torsion-free over \(\Z\), with \(X_{\Q}\simeq R_{\Q}^d\) as right
+modules after extension to \(\Q\). For any finite family
+\(f_i\in\Hom_R(X,R)\) there are \(h\le W(ed)\) forms \(g_j\) in
+their additive span such that
+\begin{equation}\label{eq:pair}
+ \sum_i f_i(x)^* f_i(y)=\sum_{j=1}^h g_j(x)^*g_j(y)
+                   \qquad(x,y\in X).
+\end{equation}
+The bound can be replaced by \(W(n)\) for the additive rank \(n\)
+of that span. In particular, for every totally real order \(\OO\)
+of degree \(e\), its Pythagoras number satisfies
+\(P(\OO)\le4096e^2L_e\).
+\end{proposition}
+
 For a commutative order the transfer to integer coefficients
 is due to earlier work. Kala and Yatsyna
 \cite[Proposition 3.1 and Corollary 3.3]{KY18} gave a degree-only
@@ -949,7 +1857,7 @@ Hermitian lattices over the maximal orders of all imaginary
 quadratic fields. Our argument uses only the additive rank of the
 module of forms and preserves the order of multiplication.
 
-\begin{proof}[Proof of Theorem~\ref{thm:waring} over orders]
+\begin{proof}[Proof of Proposition~\ref{prop:pairings}]
 Write \(F=\Hom_R(X,R)\). Evaluation on finitely many generators
 identifies \(F\) with a subgroup of a finite power of the free
 abelian group \(R\). Extension to \(\Q\) identifies \(F_\Q\)
@@ -957,7 +1865,7 @@ with \(\Hom_{R_\Q}(X_\Q,R_\Q)\), since one can clear denominators
 on the generators of \(X\). In particular \(F\) has additive
 rank \(ed\). Choose a \(\Z\)-basis \(f^{(1)},\ldots,f^{(n)}\)
 of the subgroup generated by the input forms and write
-\(f_i=\sum_a C_{ia}f^{(a)}\). The integer assertion gives
+\(f_i=\sum_a C_{ia}f^{(a)}\). Theorem~\ref{thm:waring} gives
 \(B\tp B=C\tp C\) with at most \(W(n)\) rows in \(B\).
 Set \(g_j=\sum_a B_{ja}f^{(a)}\). Expansion gives
 \[
@@ -1391,8 +2299,8 @@ and Yoon \cite[Theorem 1.1]{PVYY} give for the least such rank
               \log U_{\Z}(d)=(1/4+o(1))d^2\log d .
 \]
 Nor can a threshold depending only on the source rank ensure
-representation by an arbitrary unimodular target of unbounded rank:
-by Proposition~\ref{prop:code} the minimum of a unimodular target can
+representation by an arbitrary unimodular target of unbounded rank.
+By Proposition~\ref{prop:code} the minimum of a unimodular target can
 exceed any prescribed norm, so such a target represents no rank-one
 source of smaller norm.
 
@@ -1573,10 +2481,165 @@ cannot cancel. Every competing polynomial has degree at most one
 and homogenization recovers a binary decomposition. Thus even
 degree at most \(m\) suffices for unbounded length in \(\Z[Y]\).
 
-\subsection*{Formal verification}
-The following four declarations in Lean 4.34.1 with Mathlib
-\texttt{v4.34.1} establish the main matrix and scalar bounds
-of Theorems~\ref{thm:waring} and \ref{thm:embed}.
+\clearpage
+\appendix
+\section{A second lower bound by sublattice packing}\label{sec:packing}
+
+\begin{proposition}\label{prop:packing}
+For \(E\ge1\) and every totally real order \(R\) of degree at most
+\(E\),
+\[
+        c_E d^2/L_d^2\le g_R(d)\le W(Ed)
+\]
+with \(c_E>0\) independent of \(R\). For each \(R,d\) the lower
+bound can be witnessed by an integral positive definite Gram
+representable over \(\Z\). Moreover, for an absolute \(c>0\),
+\[
+        c(re)^2/L_{re}^2\le B(r,e)\le g_{\Z}(re).
+\]
+\end{proposition}
+
+\begin{proof}
+The upper bounds follow from \eqref{eq:bridge}.
+We first construct many Grams and count their short factors
+over \(\Z\) without using the clique argument.
+
+\subsection*{A set of short vectors}
+For \(u\ge1740\) put \(b=2^u\). There is a full sublattice
+\(M\subset\Z^u\) with
+\[
+ \mu(M)\ge u/16,\qquad w_1,\ldots,w_b\in M
+       \text{ distinct},\qquad \norm{w_j}^2\le9u .
+\]
+Take the kernel of a uniform random linear functional modulo \(b\).
+It contains \(b\Z^u\). For fixed nonzero \(v\) with
+\(\norm v^2<u/16\), condition on all coefficients except one
+at a nonzero coordinate \(v_i\). The probability of zero is at most
+\(\gcd(v_i,b)/b\le u/b\).
+For \(a=\floor{u/16}\) there are at most
+\(2^a\binom{u+a}a\le2^{u/2}\) candidates by the absolute-sum
+bound. Indeed \(a\log(2\mathrm e(u+a)/a)\) is increasing for
+\(a>0\) and \(34\mathrm e<128\). The union bound is less than
+one. In the box \(\{0,1,2,3\}^u\) some fiber contains at least
+\(4^u/b=b\) points. Subtract one common point to get the \(w_j\),
+possibly including zero. Let \(D\) be a basis matrix of \(M\)
+and \(v_j=D^{-1}w_j\in\Z^u\).
+
+\subsection*{The cross terms}
+Use \(b^2\) rows indexed by \((i,j)\in\{1,\ldots,b\}^2\).
+The first \(bu\) columns consist of \(b\) blocks of width \(u\).
+Row \((i,j)\) has \(v_j\tp\) in block \(i\) and is zero in the
+other blocks. In each of \(bu\) further columns independently
+choose one row \((i,j)\) for each \(i\) to receive a one, with
+zeros elsewhere. Each such column has squared length \(b\).
+Its inner products with the first blocks recover its \(b\) choices,
+so there are \(b^{ub^2}\) distinct Grams.
+
+Take \(K=2^{1740}\) and pad any short competitor to \(H=b^2/K\)
+rows. In each row of the first part, transform each block by \(D\)
+on column vectors. The resulting \(bH\) vectors \(x\in M\) satisfy
+\begin{equation}\label{eq:letters}
+                \sum\norm x^2=b\sum_j\norm{w_j}^2\le9ub^2
+\end{equation}
+by contracting each diagonal Gram block with \(D\tp D\).
+Charge \(j_x=\ceil{16\norm x^2/u}\). A positive unrounded charge
+is at least one, so the total charge is at most \(288b^2\).
+Listing the positions with multiplicity in sorted order and padding
+with a dummy gives at most
+\((bH+1)^{288b^2}\le b^{4\cdot288b^2}\) patterns.
+At charge \(j\), packing at separation \(\sqrt{u/16}\) gives at
+most \((1+2\sqrt j)^u\le3^{ju}\le b^{2j}\) choices. Thus the
+first part has at most \(2^{1728ub^2}\) possibilities.
+
+A remaining column has absolute sum at most \(b\), giving at most
+\(2^b\binom{H+b}b\le(12b/K)^b\) possibilities since \(H\ge b\).
+The ratio of the number of short factors to the number of Grams
+is at most \((12\cdot2^{1728}/K)^{ub^2}<1\).
+For large \(d\) take the largest \(u\) with \(2u2^u\le d\).
+Then \(d<4(u+1)b\) and \(u+1\le L_d\), giving the asserted lower
+order. If the constructed Gram is singular, take a basis of the
+integral column lattice, then pad by an orthogonal identity. Any
+factor on the basis pulls back to the original columns. This also
+works for competitors over an order.
+
+\subsection*{Competitors over an order}
+For an order \(R\) of degree \(e\), use the metric
+\(\norm{x}_R^2=\operatorname{Tr}_{K/\Q}(x^2)/e\)
+where \(K\) now denotes its field of fractions. Its squared minimum
+is one, since for nonzero \(x\) the arithmetic-geometric mean gives
+\(\norm{x}_R^2\ge|N_{K/\Q}(x)|^{2/e}\ge1\).
+The tensor lattice \(M\otimes_{\Z}R\) has squared minimum at least
+\(u/(16e)\). Indeed, by Smith reduction of the integral coefficient
+matrix, every nonzero tensor is \(\sum_{i=1}^l a_i\otimes c_i\)
+with both lists independent and \(l\le e\), absorbing each nonzero
+diagonal multiplier in one factor. For their Gram matrices \(A,C\)
+the squared length is
+\[
+ \tr(AC)=\tr(A^{1/2}CA^{1/2})
+ \ge l(\det A\det C)^{1/l}\ge\mu(M)\mu(R)/l ,
+\]
+by \eqref{eq:cube} on the two generated sublattices.
+
+Apply normalized field trace to \eqref{eq:letters} after the same
+integral contraction. Charge each tensor position
+\(\ceil{16e\norm x^2/u}\), for a total at most \(288eb^2\).
+The packing dimension is \(eu\), so the first count becomes
+\(2^{C_eub^2}\) with \(C_e=288e(4+2e)\). Take
+\(K_e=2^{C_e+2e+4}\), \(u\ge\log_2 K_e\), \(H=b^2/K_e\).
+In each remaining column the \emph{floors} of the individual
+normalized squared norms sum to at most \(b\), with zero floor
+forcing zero. For floor \(j\ge1\) there are at most
+\((1+2\sqrt{j+1})^e\le4^{ej}\) choices, by packing and the
+inequality at \(j=1\) followed by induction. The column count is
+at most
+\[
+        \binom{H+b}b4^{eb}\le(6\cdot4^e b/K_e)^b .
+\]
+Thus the ratio is at most \((6/16)^{ub^2}<1\).
+Passing to general \(d\) as before, reducing the constant for
+finitely many small dimensions and taking a minimum over \(e\le E\),
+proves uniformity. The witnessing Gram may depend on the order.
+Packing also explains a limitation of this construction. A ball
+whose radius is a fixed multiple of the minimum distance contains
+at most exponentially many points in the dimension, so simply
+enlarging the set of letters at this scale cannot remove the
+logarithmic cost in its dimension.
+
+\subsection*{Bilinear forms}
+If either group has size one the integer result applies. Otherwise
+split both index sets as evenly as possible. Use only products
+\(X_iY_j\) in the first-first and second-second rectangles, each
+of size at least \(re/9\). For large \(re\) take the largest \(u\)
+with \(u2^u\le re/18\). In each rectangle the longer side has
+length at least \(\sqrt{re}/3\ge2u\). Lay out disjoint runs of
+\(u\) cells parallel to it, losing less than half the cells.
+Use \(b\) such runs in the first rectangle for the first blocks
+and \(bu\) cells in the second for the remaining columns.
+
+The coefficient of \(X_i^2Y_j^2\) forces every unused position
+to be zero in every competing decomposition. For distinct indices
+in both groups, the coefficient of \(X_i X_k Y_j Y_l\) equals
+\(2(G_{ij,kl}+G_{il,kj})\) for the Gram on product coordinates.
+Across the two occupied rectangles the second term vanishes.
+Within a run one index is fixed, so each off-diagonal coefficient
+is twice a single entry. Thus all cross terms, the diagonal blocks
+needed in \eqref{eq:letters}, and the remaining diagonal norms are
+visible. The integer count applies without assuming recovery of
+other entries. Since \(re<36(u+1)b\) and \(u+1\le L_{re}\), the asserted lower bound
+follows, again adjusting the constant for small products.
+\end{proof}
+
+\clearpage
+\section*{Formal verification}
+The unchanged \texttt{lean/} distribution contains 29 Lean
+4.34.1 source files with Mathlib \texttt{v4.34.1}.
+It checks \(g_{\Z}(d)\le4096d^2L_d\), the strict lower bound
+\eqref{eq:phi} for \(\phi(s)\) and Theorem~\ref{thm:embed} for
+\eqref{eq:table}, including the original \(20d\) embedding at
+quartic squared minimum and cubic multiplier. In particular,
+\texttt{gZ\_bound} and \texttt{phi\_lower\_bound} give numerical
+statements about least values. The four declarations checked against
+the locked propositions are
 \begin{center}
 \small\begin{tabular}{l}
 \texttt{MordellWaring.mordell\_waring\_poly}\\
@@ -1597,25 +2660,37 @@ For right modules, \texttt{order\_\allowbreak rational\_\allowbreak pairings} in
 gives forms in the input span with bound \(W(n)\).
 The latter forms also meet the first bound by \(n\le ed\)
 as in Section~\ref{sec:orders} and monotonicity of \(W\).
-The SHA-256 digest of \texttt{Spec.lean} is
+The SHA-256 digest of \texttt{Spec.lean} recorded in
+\texttt{lean/SPEC.lock} is
 \begin{center}
 \small\texttt{037f4ca23b71d54d773c02d66b0fa5d8afb93a2e072d83bdf77b37d85ae9581f}
 \end{center}
 The Lean sources contain no \texttt{sorry}. The recorded axiom
 reports for the four declarations list only \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}.
-The proofs are noncomputable. The algorithmic and bit-complexity
-claims in Section~\ref{sec:bits}, the numerical examples, and
-Sections~\ref{sec:limits} and \ref{sec:herm}--\ref{sec:powers}
-lie outside the certificate.
+The proofs are noncomputable. The length lower bounds, including
+Appendix~\ref{sec:packing}, the growth exponent in
+Theorem~\ref{thm:waring}, Theorem~\ref{thm:extreme}, the shorter
+pivot and thresholds \eqref{eq:short} and \eqref{eq:twenty}, and
+the obstructions of Section~\ref{sec:limits} are proved in the text
+and lie outside the Lean certificate. The same applies to the bit
+bound in Section~\ref{sec:bits}, numerical examples, integral lifts
+and higher powers. The section and theorem numbers in the archived
+Lean guide refer to \cite{Chen}.
 
 \subsection*{Code availability}
-The companion file \texttt{verify\_certificates.py} uses only the
-Python standard library. It checks finite examples by exact arithmetic,
-including Examples~\ref{ex:far}, \ref{ex:ideal} and \ref{ex:six},
-singular pullbacks, successive rank drops, and integral trace lifts.
-It also enumerates all decompositions for \(127\) quartic and
-\(31\) sextic subsets of unit powers. The uniform bounds are proved in the text.
+The companion file \texttt{verify\_certificates.py} uses the Python
+standard library and exact integer, rational and modular arithmetic.
+It checks finite cases of the signed count, the lattice construction
+and specialization. Independent Jacobi-sum calculations test
+\eqref{eq:gauss} in degrees \(4,6,8,9,12\), including inverse
+indices distinguishable in degree nine. Further tests check the
+frequency separation, both pivot constructions, the volume and
+packing estimates, Examples~\ref{ex:far}, \ref{ex:ideal} and
+\ref{ex:six}, singular pullbacks, successive rank drops and integral
+trace lifts. The program enumerates all decompositions for \(127\)
+quartic and \(31\) sextic subsets of unit powers. These finite
+checks supplement the proofs for unbounded parameters.
 
 \subsection*{Use of generative AI}
 The author used generative AI tools for mathematical exploration,
@@ -1623,7 +2698,9 @@ proof checking and manuscript editing, and in preparing the
 verification code and the Lean formalization. The author is
 responsible for all arguments, computations and text in this paper.
 
+\clearpage
 \begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
 
 \bibitem{BSS}
 J. Batson, D. A. Spielman and N. Srivastava,
@@ -1637,6 +2714,16 @@ C. N. Beli, W. K. Chan, M. I. Icaza and J. Liu,
 Trans. Amer. Math. Soc. \textbf{371} (2019), 5505--5527.
 \DOI{10.1090/tran/7571}. Preprint (2017), \arxiv{1702.08854v1}.
 
+\bibitem{BDZ}
+G. Blekherman, A. Dunbar and K. Zhou,
+\emph{Pythagoras numbers of biquadratic forms}, preprint (2026),
+\arxiv{2612.06574v1}.
+
+\bibitem{BGP}
+G. Bresler, C. Guo and Y. Polyanskiy,
+\emph{Thresholds for reconstruction of random hypergraphs from graph
+projections}, preprint (2025), \arxiv{2502.08840v1}.
+
 \bibitem{CI}
 W. K. Chan and M. I. Icaza,
 \emph{Hermite reduction and a Waring's problem for integral quadratic
@@ -1644,11 +2731,28 @@ forms over number fields}, Trans. Amer. Math. Soc. \textbf{374}
 (2021), 2967--2985. \DOI{10.1090/tran/8298}.
 Preprint (2020), revised 2021, \arxiv{2007.06454v2}.
 
+\bibitem{Chen}
+S. Chen, \emph{Quadratic Waring bounds, primitive lattice embeddings,
+and higher even powers}, earlier version of this paper, December 2026.
+Zenodo, version 1.0.0, \DOI{10.5281/zenodo.25392547}.
+\href{https://hexagonmath.org/2612.03979v1}{Hexagon 2612.03979v1}.
+
 \bibitem{CS}
 J. H. Conway and N. J. A. Sloane,
 \emph{Low-dimensional lattices V. Integral coordinates for integral
 lattices}, Proc. Roy. Soc. London Ser. A \textbf{426} (1989),
 211--232. \DOI{10.1098/rspa.1989.0124}.
+
+\bibitem{DGMY}
+N. Daans, S. Gajovi\'c, S. H. Man and P. Yatsyna,
+\emph{Pythagoras numbers for infinite algebraic fields},
+Rev. Mat. Complut. (2026). \DOI{10.1007/s13163-026-00562-y}.
+\arxiv{2502.11222v2}.
+
+\bibitem{Dom}
+D. Dombek, \emph{On biquadratic fields: when 5 squares are not enough},
+Period. Math. Hungar. \textbf{93} (2026), 50--63.
+\DOI{10.1007/s10998-026-00720-1}. \arxiv{2506.20820v1}.
 
 \bibitem{DGPY}
 L. Ducas, S. Galbraith, T. Prest and Y. Yu,
@@ -1669,10 +2773,24 @@ F. Eisenbrand and G. Shmonin,
 Oper. Res. Lett. \textbf{34} (2006), 564--568.
 \DOI{10.1016/j.orl.2005.09.008}.
 
+\bibitem{FR}
+D. Fretwell and J. Roberts, \emph{Symmetric bilinear forms,
+superalgebras and integer matrix factorization}, \arxiv{2404.17881}.
+
+\bibitem{MO}
+Hans, \emph{\textquotedblleft Pythagoras number\textquotedblright{}
+for integral matrices}, MathOverflow, question 220770, October 13, 2015.
+\url{https://mathoverflow.net/questions/220770}.
+
+\bibitem{HH}
+Z. He and Y. Hu,
+\emph{Pythagoras number of quartic orders containing \(\sqrt2\)},
+\arxiv{2204.10468}.
+
 \bibitem{Hilbert}
 D. Hilbert, \emph{Beweis f\"ur die Darstellbarkeit der ganzen
 Zahlen durch eine feste Anzahl \(n\)-ter Potenzen (Waringsches
-Problem)}, Math. Ann. \textbf{67} (1909), 281--300.
+Problem)}, Math. Ann. \textbf{67} (1909), 281--300. \DOI{10.1007/BF01450405}.
 
 \bibitem{HKK}
 J. S. Hsia, Y. Kitaoka and M. Kneser,
@@ -1686,17 +2804,32 @@ J. S. Hsia and J. P. Prieto-Cox,
 approximation and primitive properties}, J. Number Theory
 \textbf{47} (1994), 175--189. \DOI{10.1006/jnth.1994.1032}.
 
+\bibitem{KKOY}
+V. Kala, S. D. Kominers, M. Oller and P. Yatsyna,
+\emph{Kitaoka's conjecture on universal quadratic forms is true},
+preprint, revised December 14, 2026, \arxiv{2611.37744v2}.
+
 \bibitem{KY18}
 V. Kala and P. Yatsyna,
 \emph{Lifting problem for universal quadratic forms},
 Adv. Math. \textbf{377} (2021), 107497.
-\DOI{10.1016/j.aim.2020.107497}. Preprint (2018), \arxiv{1808.02262}.
+\DOI{10.1016/j.aim.2020.107497}. Preprint (2018), \arxiv{1808.02262v2}.
 
 \bibitem{KY20}
 V. Kala and P. Yatsyna,
 \emph{Sums of squares in \(S\)-integers},
 New York J. Math. \textbf{26} (2020), 1145--1154.
 \arxiv{2005.06566}.
+
+\bibitem{Kim}
+D. Kim, \emph{On a quadratic Waring's problem with congruence
+conditions}, \arxiv{1901.05142v4} (2019).
+
+\bibitem{KO96}
+M.-H. Kim and B.-K. Oh,
+\href{https://www.math.snu.ac.kr/~mhkim/thesis/thesis_18.pdf}{\emph{A lower
+bound for the number of squares whose sum represents integral quadratic
+forms}}, J. Korean Math. Soc. \textbf{33} (1996), 651--655.
 
 \bibitem{KO97}
 M.-H. Kim and B.-K. Oh,
@@ -1736,6 +2869,13 @@ C. Ko, \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa3/aa312.pdf}{\emph{On
 the decomposition of quadratic forms in six variables}},
 Acta Arith. \textbf{3} (1939), 64--78.
 
+\bibitem{KLMS}
+M. Korda, M. Laurent, V. Magron and A. Steenkamp,
+\emph{Exploiting ideal-sparsity in the generalized moment problem with
+application to matrix factorization ranks},
+Math. Program. \textbf{205} (2024), 703--744.
+\DOI{10.1007/s10107-023-01993-x}.
+
 \bibitem{Kowalczyk}
 T. Kowalczyk, \emph{Higher Pythagoras numbers of univariate polynomial
 rings and real affine curves}, preprint (2026), \arxiv{2612.03776v1}.
@@ -1744,6 +2884,16 @@ rings and real affine curves}, preprint (2026), \arxiv{2612.03776v1}.
 T. Kowalczyk and J. Vill,
 \emph{On higher Pythagoras numbers of real polynomial rings},
 preprint (2023), revised 2026, \arxiv{2311.07356v3}.
+
+\bibitem{KrC}
+J. Kr\'asensk\'y, \emph{A cubic ring of integers with the smallest
+Pythagoras number}, \arxiv{2107.11772v1} (2021).
+
+\bibitem{KRS}
+J. Kr\'asensk\'y, M. Ra\v{s}ka and E. Sgallov\'a,
+\emph{Pythagoras numbers of orders in biquadratic fields},
+Expo. Math. \textbf{40} (2022), 1181--1228.
+\DOI{10.1016/j.exmath.2022.06.002}. \arxiv{2105.08860v4}.
 
 \bibitem{KrY}
 J. Kr\'asensk\'y and P. Yatsyna,
@@ -1755,6 +2905,11 @@ Proc. Amer. Math. Soc. \textbf{151} (2023), 1471--1485.
 J. Liu, \emph{On a Waring's problem for Hermitian lattices},
 Bull. Sci. Math. \textbf{174} (2022), 102970.
 \DOI{10.1016/j.bulsci.2021.102970}.
+
+\bibitem{MG}
+A. Morgan and C. Guo,
+\emph{Achievability of heterogeneous hypergraph recovery from its
+graph projection}, preprint (2026), \arxiv{2603.01268v1}.
 
 \bibitem{Mordell}
 L. J. Mordell, \emph{A new Waring's problem with squares of linear
@@ -1770,6 +2925,11 @@ preprint (2025), \arxiv{2510.26652v1}.
 B. Reznick, \emph{On the length of binary forms},
 preprint (2010), \arxiv{1007.5485}.
 
+\bibitem{Sch}
+R. Scharlau, \emph{On the Pythagoras number of orders in totally
+real number fields}, J. Reine Angew. Math. \textbf{316} (1980),
+208--210. \DOI{10.1515/crll.1980.316.208}.
+
 \bibitem{Schinzel}
 A. Schinzel, \emph{A positive definite binary quadratic form as a
 sum of five squares of linear forms (completion of Mordell's proof)},
@@ -1783,6 +2943,28 @@ G. Shmonin,
 Integer Programming, Integer Cones, and Related Problems}},
 Ph.D. thesis, Universit\"at Paderborn,
 2007, Theorems 5.1--5.2.
+
+\bibitem{TC}
+M. Tinkov\'a, \emph{On the Pythagoras number of the simplest cubic
+fields}, Acta Arith. \textbf{208} (2023), 325--354.
+\DOI{10.4064/aa221003-27-6}. \arxiv{2101.11384v1}.
+
+\bibitem{TB}
+M. Tinkov\'a, \emph{Bounds on the Pythagoras number and
+indecomposables in biquadratic fields},
+Proc. Edinb. Math. Soc. (2) \textbf{68} (2025), 843--868.
+\DOI{10.1017/S0013091525000112}. \arxiv{2311.16660v1}.
+
+\bibitem{Voitle}
+J. Voitle (contributor), \emph{Exceptional growth and sharp dimensions
+for nonnegative integer rank under shifts},
+\href{https://hexagonmath.org/2612.02963v1}{Hexagon 2612.02963v1}
+(2026).
+
+\bibitem{Wash}
+L. C. Washington, \emph{Introduction to Cyclotomic Fields}, second
+ed., Graduate Texts in Mathematics \textbf{83}, Springer, New York,
+1997. \DOI{10.1007/978-1-4612-1934-7}.
 
 \bibitem{YY}
 Q. Yang and K. Yoshino,
