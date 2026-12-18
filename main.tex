@@ -200,11 +200,12 @@ for minimum and scaling. In the second line they are respectively
 is deterministic. Section~\ref{sec:bits} gives a polynomial bit
 bound conditional on the projected basis and four-square witnesses.
 
-Conway and Sloane \cite{CS} found \(\phi(1)=6\), \(\phi(2)=12\)
-and \(\phi(3)=14\), and gave upper bounds \(4s+2\) for odd \(s\)
-and \((2\pi e+o(1))s\) for even \(s\), where \(e\) here denotes
-Euler's number. The lower bound in \cite[Theorem 6.1]{BCIL} is of
-order \((\log s)^2\). The eutactic-star characterization of
+The results of Ko and Mordell recalled above give \(\phi(1)=6\)
+\cite{Ko37,Ko39,KO97}. Conway and Sloane \cite{CS} proved
+\(\phi(2)=12\) and \(\phi(3)=14\), and gave upper bounds
+\(4s+2\) for odd \(s\) and \((2\pi e+o(1))s\) for even \(s\),
+where \(e\) here denotes Euler's number. The lower bound in
+\cite[Theorem 6.1]{BCIL} is of order \((\log s)^2\). The eutactic-star characterization of
 integrability \cite{CS,YY} underlies the trace argument in
 Section~\ref{sec:trace}. The construction of the embedding in
 Section~\ref{sec:construction} combines a variable radix with the
@@ -1562,9 +1563,9 @@ and homogenization recovers a binary decomposition. Thus even
 degree at most \(m\) suffices for unbounded length in \(\Z[Y]\).
 
 \subsection*{Formal verification}
-Theorems~\ref{thm:waring} and \ref{thm:embed} have been
-formalized in Lean 4.34.1 with Mathlib \texttt{v4.34.1}.
-The four main declarations are listed below.
+The following four declarations in Lean 4.34.1 with Mathlib
+\texttt{v4.34.1} establish the main matrix and scalar bounds
+of Theorems~\ref{thm:waring} and \ref{thm:embed}.
 \begin{center}
 \small\begin{tabular}{l}
 \texttt{MordellWaring.mordell\_waring\_poly}\\
@@ -1573,14 +1574,27 @@ The four main declarations are listed below.
 \texttt{MordellWaring.order\_pythagoras\_poly}
 \end{tabular}
 \end{center}
-The last theorem covers matrices and scalar squares. The module
-statements are in \texttt{OrderForms.lean} and \texttt{RationalModules.lean}.
+The last declaration covers matrices and scalar squares.
+In \texttt{Projection.lean}, \texttt{compress\_\allowbreak rank} gives
+\(W(\rank(A\tp A))\) with real Gram rank. This equals
+\(W(\rank A)\) since \(\ker(A\tp A)=\ker A\) over \(\R\).
+The result \texttt{scaling\_\allowbreak primitive\_\allowbreak image} there proves
+primitivity of the scaled image even for singular inputs.
+For right modules, \texttt{order\_\allowbreak rational\_\allowbreak pairings} in
+\texttt{RationalModules.lean} gives the bound \(W(ed)\), while
+\texttt{order\_\allowbreak generated\_\allowbreak pairings} in \texttt{OrderForms.lean}
+gives forms in the input span with bound \(W(n)\).
+The latter forms also meet the first bound by \(n\le ed\)
+as in Section~\ref{sec:orders} and monotonicity of \(W\).
 The SHA-256 digest of \texttt{Spec.lean} is
 \begin{center}
 \small\texttt{037f4ca23b71d54d773c02d66b0fa5d8afb93a2e072d83bdf77b37d85ae9581f}
 \end{center}
-The sources contain no \texttt{sorry}. The four main declarations
-depend only on \texttt{[propext, Classical.choice, Quot.sound]}. The bit bound in Section~\ref{sec:bits} and
+The Lean sources contain no \texttt{sorry}. The recorded axiom
+reports for the four declarations list only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+The proofs are noncomputable. The algorithmic and bit-complexity
+claims in Section~\ref{sec:bits}, the numerical examples, and
 Sections~\ref{sec:limits} and \ref{sec:herm}--\ref{sec:powers}
 lie outside the certificate.
 
@@ -1604,7 +1618,7 @@ arguments, computations, and text of this paper.
 J. Batson, D. A. Spielman and N. Srivastava,
 \emph{Twice-Ramanujan sparsifiers},
 SIAM J. Comput. \textbf{41} (2012), 1704--1721.
-\DOI{10.1137/090772873}. Preprint (2008), \arxiv{0808.0163v3}.
+\DOI{10.1137/090772873}. Preprint (2008), revised 2009, \arxiv{0808.0163v3}.
 
 \bibitem{BCIL}
 C. N. Beli, W. K. Chan, M. I. Icaza and J. Liu,
@@ -1617,7 +1631,7 @@ W. K. Chan and M. I. Icaza,
 \emph{Hermite reduction and a Waring's problem for integral quadratic
 forms over number fields}, Trans. Amer. Math. Soc. \textbf{374}
 (2021), 2967--2985. \DOI{10.1090/tran/8298}.
-Preprint (2020), \arxiv{2007.06454v2}.
+Preprint (2020), revised 2021, \arxiv{2007.06454v2}.
 
 \bibitem{CS}
 J. H. Conway and N. J. A. Sloane,
@@ -1756,7 +1770,7 @@ Bull. Polish Acad. Sci. Math. \textbf{61} (2013), 23--26.
 G. Shmonin,
 \href{https://www.epfl.ch/labs/disopt/wp-content/uploads/2018/09/Shmonin2007.pdf}{\emph{Parameterised
 Integer Programming, Integer Cones, and Related Problems}},
-Ph.D. thesis, \'Ecole Polytechnique F\'ed\'erale de Lausanne,
+Ph.D. thesis, Universit\"at Paderborn,
 2007, Theorems 5.1--5.2.
 
 \bibitem{YY}

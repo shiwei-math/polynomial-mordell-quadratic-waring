@@ -1295,7 +1295,10 @@ def targets():
         assert add(cost(), gram(output), a) == g
         stats.append((det, s, barrier.axes, len(output)))
     assert stats == [(39, 5750791, 40, 19), (50, 7372807, 40, 26)]
-    return f"(det,s,axes,final_slots)={stats} odd_into_even=rejected"
+    even_target = [[6, 3], [3, 8]]
+    residues = {score(even_target, v) % 2 for v in product(range(2), repeat=2)}
+    assert residues == {0} and (3 * 7372807) % 2 not in residues
+    return f"(det,s,axes,final_slots)={stats} odd_norm_mod_2=excluded"
 
 
 def mul15(x, y):

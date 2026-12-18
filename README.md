@@ -25,11 +25,14 @@ for all positive definite integral forms fails in rank six.
 **COMPLETE PROOF** in the manuscript for Theorems 1 through 4.
 
 - **Theorem 1** bounds the row count by the actual column rank.
-  Over an order of additive rank $e$ with involution, $4096(ed)^2 L_{ed}$
-  rows suffice to preserve every value of an existing Hermitian pairing
-  on a finitely generated right module, torsion-free over the integers
-  and rationally free of rank $d$. For a totally real order the
-  Pythagoras number is at most $4096e^2 L_e$.
+  Let $R$ be an order of additive rank $e$ with involution and $X$
+  a finitely generated right $R$-module, torsion-free over the
+  integers and rationally free of rank $d$. Any given sum
+  $\sum_i f_i(x)^*f_i(y)$ of Hermitian squares of $R$-linear forms
+  on $X$ can be rewritten with at most $4096(ed)^2 L_{ed}$ forms
+  in their additive span, simultaneously for all $x,y$.
+  For a totally real order the Pythagoras number is at most
+  $4096e^2 L_e$.
 - **Theorem 2** embeds a rank-$d$ integral lattice primitively into
   $\mathbb Z^H$ when the projected shortest dual basis has squared
   pivots at most $1/T$. Squared minimum at least $d^2T$ suffices.
@@ -124,9 +127,11 @@ The four main declarations in `MordellWaring` are `mordell_waring_poly`,
 and `order_pythagoras_poly`. Additional declarations cover module
 pairings, the image of a singular factor and the least-value bounds.
 The Lean files contain no `sorry`. The four axiom reports list
-`[propext, Classical.choice, Quot.sound]`. The certificate covers
-the mathematical assertions of Theorems 1 and 2. The bit-complexity
-argument in Section 2.3 and Sections 4, 6, 7 and 8 lie outside it.
+`[propext, Classical.choice, Quot.sound]`. The certificate includes the
+matrix and scalar bounds of Theorems 1 and 2 and the separate module
+and rank statements described in the Lean scope. The proofs are
+noncomputable. The algorithmic and bit-complexity claims in Section 2.3,
+numerical examples and Sections 4, 6, 7 and 8 lie outside it.
 
 On Windows use an ASCII-only project path with Git and Elan installed.
 From the `lean` directory run the following command in PowerShell.
