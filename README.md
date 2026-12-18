@@ -1,5 +1,9 @@
 # Quadratic Waring bounds, primitive lattice embeddings, and higher even powers
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25392547.svg)](https://doi.org/10.5281/zenodo.25392547)
+
+- **Archival Zenodo DOI:** [10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547)
+
 [Shiwei Chen](https://orcid.org/0009-0001-2523-700X)
 
 Nanjing Tech University, Nanjing 211816, China
