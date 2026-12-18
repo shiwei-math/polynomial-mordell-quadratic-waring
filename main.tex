@@ -56,21 +56,24 @@
 
 \begin{abstract}
 Every sum of squares of integral linear forms in \(d\) variables is
-a sum of at most \(4096d^2\ceil{\log_2(2d)}\) such squares. We construct
-a primitive embedding when the successive shortest projections in the
-dual lattice are small. A failed projection singles out a sublattice
-on which a trace identity bounds the number of nonzero restrictions
-in the given representation. This permits induction by the full rank
-of that sublattice. The construction gives a primitive embedding
-in \(\Z^{20d}\) for every integral lattice of rank \(d\) with squared
-minimum at least \(Cd^4\), where \(C\) is absolute. We give bounds for
-orders, a criterion
-for split Hermitian representations on projective modules, and a
-minimum theorem for orthogonal sums of a fixed lattice. For every
-even \(m\ge4\), powers of the unit \(4+\sqrt{15}\) yield binary
-forms with unique integral decompositions of unbounded length. In
-each fixed number of variables at least two, the largest minimum
-length at height at most \(H\) has order \(\log(2H)\).
+a sum of at most \(4096d^2\ceil{\log_2(2d)}\) such squares. The proof
+alternates between two mechanisms. When every step of a projected
+shortest basis of the dual lattice is short, we construct a primitive
+embedding directly, combining a variable radix with the barrier method
+of Batson, Spielman and Srivastava. When some step is long, it singles
+out a sublattice on which a trace identity bounds the number of nonzero
+restrictions of the given representation, and we induct on the rank of
+that sublattice. The construction also embeds every integral lattice of
+rank \(d\) and squared minimum at least \(Cd^4\), with \(C\) absolute,
+primitively in \(\Z^{20d}\). The compression extends to sums of
+Hermitian squares over orders with involution; we further give
+sufficient conditions for split Hermitian representations on projective
+modules and a large-minimum embedding theorem for orthogonal sums of a
+fixed lattice. Finally, for every even \(m\ge4\), powers of the unit
+\(4+\sqrt{15}\) yield binary forms whose decompositions into \(m\)-th
+powers of integral linear forms are unique and of unbounded length; in
+each fixed number \(d\ge2\) of variables, the largest length of such a
+sum at height at most \(H\) has order \(\log(2H)\).
 \end{abstract}
 \maketitle
 
@@ -83,9 +86,10 @@ how few rows can an integral matrix \(B\) have if
 \[
                          B\tp B=A\tp A?
 \]
-Let \(g_{\Z}(d)\) be the least uniform bound. We use integral
-\emph{bilinear} Grams, allow singular forms, and represent zero
-by the empty sum. Write
+Let \(g_{\Z}(d)\) be the least number of rows that suffices for every
+such \(A\) with \(d\) columns. Throughout, Gram matrices are integral as
+\emph{bilinear} forms, singular forms are allowed, and zero is the empty
+sum. Write
 \[
        L_d=\ceil{\log_2(2d)},\qquad W(d)=4096d^2L_d\quad(d\ge1),
        \qquad W(0)=0.
@@ -98,8 +102,9 @@ For every \(d\ge1\),
 \]
 In fact \(W(\rank A)\) rows suffice for \(A\tp A\).
 
-Let \(R\) be a unital order of additive rank \(e\ge1\) with involution
-\(*\). Let \(X\) be a finitely generated right \(R\)-module,
+Let \(R\) be a ring with involution \(*\) whose additive group is free
+of rank \(e\ge1\), for instance an order in a number field or in a
+quaternion algebra. Let \(X\) be a finitely generated right \(R\)-module,
 torsion-free over \(\Z\), with \(X_{\Q}\simeq R_{\Q}^d\) as right
 modules after extension to \(\Q\). For any finite family
 \(f_i\in\Hom_R(X,R)\) there are \(h\le W(ed)\) forms \(g_j\) in
@@ -114,16 +119,17 @@ of degree \(e\), its Pythagoras number satisfies
 \(P(\OO)\le4096e^2L_e\).
 \end{mainthm}
 
-Here \(P(\OO)\) is the least uniform bound on the length of
-elements expressible as sums of squares in \(\OO\). This qualification is also essential over
-\(\Z\) in several variables. The classical question associated with
-Mordell \cite{Mordell} asks for \(d+3\) squares for \emph{all} positive
-definite integral forms. The assertion holds through rank five
-\cite{Ko37}. Schinzel \cite{Schinzel} completed Mordell's original
-binary argument and recorded Ko's independent proof. Already in rank
-six the lattice \(E_6\) has no integral square representation
-\cite{Ko39,KO97}, whereas Kim and Oh proved \(g_{\Z}(6)=10\)
-\cite{KO97}.
+Here \(P(\OO)\) is the least \(h\) such that every sum of squares in
+\(\OO\) is a sum of \(h\) squares. Over \(\Z\) in several variables the
+restriction to forms that are already sums of squares is likewise
+essential. The classical question associated with Mordell
+\cite{Mordell} asks whether every positive definite integral form in
+\(d\) variables is a sum of \(d+3\) squares of integral linear forms.
+This holds for \(d\le5\) \cite{Ko37}; Schinzel \cite{Schinzel}
+completed Mordell's original argument for binary forms and recorded
+Ko's independent proof. It fails already in rank six: \(E_6\) is not a
+sum of squares of integral linear forms at all \cite{Ko39,KO97},
+although Kim and Oh proved \(g_{\Z}(6)=10\) \cite{KO97}.
 
 Kim and Oh \cite{KO02,KO05} gave bounds in general rank. In
 particular, by \cite[Corollary 4.2 and Theorem 4.3]{KO05},
@@ -132,16 +138,17 @@ particular, by \cite[Corollary 4.2 and Theorem 4.3]{KO05},
           \ll 3^{d/2}d\log(2d).
 \]
 Beli, Chan, Icaza and Liu \cite[Theorem 1.1]{BCIL} obtained an upper bound
-\(\exp(O(\sqrt d))\). Their proof combines a large-minimum theorem
+\(\exp(O(\sqrt d))\); Theorem~\ref{thm:waring} below replaces it by a
+polynomial bound. Their proof combines a large-minimum theorem
 with a recursion on a short direction
 \cite[Propositions 5.3--5.4]{BCIL}. They also use descent to a
 coordinate image in their proof of finiteness for Hermitian lattices
 over CM fields \cite[Appendix~A, pp.~18--19 of v1]{BCIL}.
-Our descent uses a sublattice selected by a failed dual inequality.
-If this sublattice has rank \(\ell\), we keep fewer than
-\(4096\ell dL_d\) whole rows and the remaining image loses at least
-\(\ell\) dimensions. If all the dual inequalities hold, we construct a representation
-directly from the lattice.
+Our descent is different: the sublattice is selected by a failed
+inequality for the projected dual basis. If it has rank \(\ell\), we
+keep fewer than \(4096\ell dL_d\) whole rows, and the image of the
+remaining rows loses at least \(\ell\) dimensions. If no inequality
+fails, we construct a representation directly from the lattice.
 
 \subsection{The primitive embedding criterion}
 A lattice is positive definite in its real span. We write
@@ -191,30 +198,30 @@ In particular
 \end{equation}
 \end{mainthm}
 
-The first line of \eqref{eq:table} gives thresholds
-\(4096d^3L_d\) and \(4096d^2L_d\)
-for minimum and scaling. In the second line they are respectively
-\(O_t(d^{3+2/t})\) and \(O_t(d^{2+2/t})\). Thus \(t=2\) gives
-\(20d\) rows at a quartic minimum threshold, since in this case
-\(B_0=\ceil{(32768d^2)^{1/4}}\le15\sqrt d\). The choice of the rows
-is deterministic. Section~\ref{sec:bits} gives a polynomial bit
-bound conditional on the projected basis and four-square witnesses.
+The first line of \eqref{eq:table} gives the thresholds \(4096d^3L_d\)
+for the minimum and \(4096d^2L_d\) for scaling; the second gives
+\(O_t(d^{3+2/t})\) and \(O_t(d^{2+2/t})\). For \(t=2\) one has
+\(B_0=\ceil{(32768d^2)^{1/4}}\le15\sqrt d\), so a quartic minimum
+suffices for an embedding in \(20d\) coordinates. The rows are chosen
+deterministically, and Section~\ref{sec:bits} bounds the bit
+complexity polynomially once the projected basis and the four-square
+witnesses are supplied.
 
-The results of Ko and Mordell recalled above give \(\phi(1)=6\)
+By the results of Ko and Mordell recalled above, \(\phi(1)=6\)
 \cite{Ko37,Ko39,KO97}. Conway and Sloane \cite{CS} proved
-\(\phi(2)=12\) and \(\phi(3)=14\), and gave upper bounds
-\(4s+2\) for odd \(s\) and \((2\pi e+o(1))s\) for even \(s\),
-where \(e\) here denotes Euler's number. The lower bound in
-\cite[Theorem 6.1]{BCIL} is of order \((\log s)^2\). The eutactic-star characterization of
-integrability \cite{CS,YY} underlies the trace argument in
-Section~\ref{sec:trace}. The construction of the embedding in
-Section~\ref{sec:construction} combines a variable radix with the
-upper barrier of Batson, Spielman and Srivastava \cite{BSS}.
-Each row must lie in a prescribed translate, with no subsequent
-rescaling.
+\(\phi(2)=12\) and \(\phi(3)=14\), and gave the upper bounds \(4s+2\)
+for odd \(s\) and \((2\pi\mathrm e+o(1))s\) for even \(s\). The lower
+bound in \cite[Theorem 6.1]{BCIL} has order \((\log s)^2\). The
+eutactic-star characterization of integrability \cite{CS,YY} underlies
+the trace argument of Section~\ref{sec:trace}. The embedding of
+Section~\ref{sec:construction} combines a variable radix with the upper
+barrier of Batson, Spielman and Srivastava \cite{BSS}; the new
+constraint is integrality, since each row must be taken from a
+prescribed translate and, unlike in spectral sparsification, cannot be
+rescaled afterwards.
 
 \subsection{Existence over orders and for repeated targets}
-For the first part of Theorem~\ref{thm:lift} let \(A\) be a totally real field, a CM field, or a totally definite
+For part~(i) of Theorem~\ref{thm:lift}, let \(A\) be a totally real field, a CM field, or a totally definite
 quaternion algebra over a totally real field. Use respectively the
 identity, complex conjugation or canonical conjugation as involution.
 Write \(A_{\R}=\prod_\nu D_\nu\), with one factor for each real place
@@ -229,7 +236,7 @@ define
    D=\det(2B(b_i,b_j))_{i,j=1}^e,\qquad
    \NN_R=\sum_{a\in R}\Z\,a^*a .
 \]
-For the second extension, the scale of an integral lattice is the
+For part~(ii), recall that the scale of an integral lattice is the
 positive generator of the ideal of all its pairings. Write
 \(L^{\perp k}\) for the orthogonal sum of \(k\) copies of \(L\).
 
@@ -293,13 +300,13 @@ Einsiedler, Lindenstrauss, Mohammadi and Wieser
 codimension at least three under local primitive representability,
 with minimum threshold \(C(k)\operatorname{disc}(Q_0)^{A(k)}\)
 for a target \(Q_0\) of rank \(k\). Their theorem allows general targets.
-For standard lattices and sums of a fixed target the thresholds
-here have explicit polynomial dependence on growing rank.
-We prove the order bound for existing representations in
-Section~\ref{sec:orders}. Section~\ref{sec:herm} constructs a
-positive integral form in a prescribed fiber of a trace projection.
-Section~\ref{sec:target} solves a Gram congruence before applying
-the primitive embedding theorem.
+For standard targets and for orthogonal sums of a fixed target, the
+thresholds in Theorems~\ref{thm:embed} and~\ref{thm:lift} depend
+explicitly and polynomially on the growing rank.
+Section~\ref{sec:orders} proves the compression over orders,
+Section~\ref{sec:herm} finds a positive integral form in a prescribed
+fiber of a trace projection, and Section~\ref{sec:target} solves a Gram
+congruence before applying the primitive embedding theorem.
 
 \subsection{Higher even powers}
 For even \(m\), consider homogeneous forms in \(d\) variables which
@@ -330,29 +337,29 @@ terms. In particular the lengths are unbounded. For each fixed
 where \(g(m)\) is the scalar Waring number.
 \end{mainthm}
 
-In field length one permits scalar weights in the field
-\cite{Reznick}. For higher Pythagoras numbers of polynomial rings
+Over a field, length is usually defined with scalar weights; see
+Reznick \cite{Reznick}. For higher Pythagoras numbers of polynomial rings
 see Kowalczyk and Vill \cite{KV} and Kowalczyk \cite{Kowalczyk}.
 The construction in \cite[Theorem 1.2 and its proof]{Kowalczyk}
 already yields integral polynomials of increasing degree with
-unbounded even-power length. Here one can keep the degree fixed
-and all summands affine after setting \(X=1\). The logarithmic
+unbounded even-power length. Here the degree stays fixed, and after
+setting \(X=1\) every summand is affine. The logarithmic
 upper order follows from the integer-cone support principle of
 Eisenbrand and Shmonin \cite{ES,Shmonin} and the Hilbert--Waring
-theorem \cite{Hilbert}. We give the explicit box count in
-\eqref{eq:height}. The lower bound requires control of the
-coefficient growth in the unique decompositions. In degree four
-the pure moment along a real embedding admits large collisions,
-and a second moment is essential.
+theorem \cite{Hilbert}; the box count in \eqref{eq:height} makes this
+explicit. The lower bound needs control of the coefficient growth in
+the unique decompositions. In degree four the pure moment along one
+real embedding admits large collisions, so a second moment is
+essential.
 
 \section{A primitive integral Gram factor}\label{sec:construction}
 
-We prove part (1) of Theorem~\ref{thm:embed}.
-Section~\ref{sec:digits} bounds the total number of digits in a
-sequence of pivots. Section~\ref{sec:round} constructs the remaining
-entries of each block to keep every subsequent pivot positive.
-All adjoints and operator inequalities in this construction
-refer to the original Euclidean metrics.
+In this section we prove part~(1) of Theorem~\ref{thm:embed}.
+Section~\ref{sec:digits} bounds the total number of digits needed to
+clear a sequence of pivots, and Section~\ref{sec:round} chooses the
+remaining entries of each block so that every later pivot stays
+positive. Throughout, adjoints and operator inequalities refer to the
+original Euclidean metrics.
 
 \subsection{The dual basis and the number of digits}\label{sec:digits}
 Recall the cube bound for any Euclidean lattice \(U\) of rank \(\ell\),
@@ -663,7 +670,10 @@ size.
 During the reverse sweep the current coefficient is a fixed
 rational linear functional of the current translate. Each subtracted
 integer is bounded by one plus the absolute value of this coefficient.
-Consequently each subtraction increases the bit length of the
+If \(\mu\) bounds the absolute Gram--Schmidt coefficients of the
+\(k\) tensors, this quantity grows by a factor at most \(1+k\mu\) per
+subtraction, so bit lengths grow additively by \(O(\log(1+k\mu))\) per
+step. Each subtraction therefore increases the bit length of the
 entries by at most a polynomial, since the original translate's
 denominator remains available when subtracting integral tensors.
 There are polynomially many subtractions. Store the individual
@@ -894,10 +904,10 @@ An \(s\)-integral representation would give dual vectors with
 so all vanish, a contradiction.
 \end{proof}
 
-The last conclusion gives a coarse linear upper bound for
-\(\phi(s)\). The sharper bounds of Conway and Sloane \cite{CS}
-were recalled in the introduction. The product in the proposition
-is invariant under scaling of the metric.
+The last assertion gives the coarse bound \(\phi(s)\le256s\); the
+sharper bounds of Conway and Sloane \cite{CS} were recalled in the
+introduction. The product \(\mu(\Lambda)z_1\) is invariant under
+scaling of the metric.
 
 \begin{proposition}\label{prop:kernel}
 Let \(x\in\Z^h\) be primitive with \(x\tp x=p\). If its integral
@@ -912,13 +922,13 @@ is \(1/p\). Thus the kernel Gram determinant is \(p\), the product
 of its \(h-1\) orthogonalized squared lengths.
 \end{proof}
 
-By Proposition~\ref{prop:kernel}, a growing pivot with bounded
-relation lengths requires logarithmically many coordinates. This argument applies
-to that choice of pivot construction. Neither proposition forces
-a logarithmic loss for the original representation problem.
-The estimates \(g_{\Z}(d)=O(d^2)\) and \(\phi(s)\gg\sqrt s\)
-remain open here, as does a cubic squared-minimum threshold for
-the primitive embedding in linear dimension.
+Thus any construction that clears a growing pivot by kernel relations
+of bounded length needs logarithmically many coordinates. This limits
+our method, not the problem: neither proposition forces a logarithmic
+loss in \(g_{\Z}(d)\) or in \(\phi(s)\). The estimates
+\(g_{\Z}(d)=O(d^2)\) and \(\phi(s)\gg\sqrt s\) remain open, as does a
+cubic squared-minimum threshold for primitive embeddings in linear
+dimension.
 
 \section{Compression over orders}\label{sec:orders}
 
@@ -988,7 +998,7 @@ of multiplication. In the quaternion case the two eigenvalues in
 a splitting representation are integral, since they satisfy the
 same monic polynomial, so their sum is integral in the center.
 It follows that \(D\) is a positive integer. In the CM case it
-is the absolute discriminant of the order, since conjugation acts
+is the absolute value of the discriminant of the order, since conjugation acts
 unimodularly. If \(B_R=(B(b_i,b_j))\), then
 \[
                       B_R^{-1}=2\operatorname{adj}(2B_R)/D .
@@ -1381,9 +1391,10 @@ and Yoon \cite[Theorem 1.1]{PVYY} give for the least such rank
               \log U_{\Z}(d)=(1/4+o(1))d^2\log d .
 \]
 Nor can a threshold depending only on the source rank ensure
-representation by an arbitrary unimodular target of unbounded
-rank. Proposition~\ref{prop:code} allows the target minimum to
-exceed any prescribed even rank-one source norm.
+representation by an arbitrary unimodular target of unbounded rank:
+by Proposition~\ref{prop:code} the minimum of a unimodular target can
+exceed any prescribed norm, so such a target represents no rank-one
+source of smaller norm.
 
 \section{Unique sums of higher even powers}\label{sec:powers}
 
@@ -1443,13 +1454,13 @@ and the remaining competing elements by
 moments give
 \begin{equation}\label{eq:quartic}
  \sum_{j\in J}\eps^{4j}=\sum_i\gamma_i^4,\qquad
- M:=|J|=\sum_i w_i,\qquad w_i=(\gamma_i\gamma_i')^2\in\Z_{\ge1}.
+ \kappa:=|J|=\sum_i w_i,\qquad w_i=(\gamma_i\gamma_i')^2\in\Z_{\ge1}.
 \end{equation}
 The pure moment alone permits the identity
 \(1+\eps^8=3842\eps^4\), since \(\eps^4+\eps^{-4}=3842\).
 The corresponding middle moments are \(2\) and \(3842\).
 
-Suppose \(M>0\). For each \(i\) choose \(q_i\in\Z\) so that
+Suppose \(\kappa>0\). For each \(i\) choose \(q_i\in\Z\) so that
 \(\beta_i=\eps^{-q_i}\gamma_i\) satisfies
 \[
                \eps^{-1}\le|\beta_i/\beta_i'|<\eps .
@@ -1465,7 +1476,7 @@ When \(w_i=1\), both absolute values are at most
 so it vanishes and \(\beta_i=\pm1\).
 Consequently \(q_i\notin J\) for such a row by cancellation.
 Every other row costs at least four in the second sum of
-\eqref{eq:quartic}. At most \(M/4\) positions of \(J\) can
+\eqref{eq:quartic}. At most \(\kappa/4\) positions of \(J\) can
 therefore equal any \(q_i\).
 
 Let \(U\) be the set of the remaining positions. For \(j\in U\)
@@ -1495,10 +1506,10 @@ distances \(|q_i-j|\) are positive, with at most two occurrences
 of each value. We conclude that
 \[
   |U|\le4\sum_{j\in U}E_j
-       \le8M\sum_{h\ge1}\eps^{2-4h}
-       =\frac{8\eps^{-2}}{1-\eps^{-4}}M< M/4 ,
+       \le8\kappa\sum_{h\ge1}\eps^{2-4h}
+       =\frac{8\eps^{-2}}{1-\eps^{-4}}\kappa< \kappa/4 ,
 \]
-where the last step uses \(\eps>7\). But \(|U|\ge3M/4\).
+where the last step uses \(\eps>7\). But \(|U|\ge3\kappa/4\).
 This contradiction proves that every row canceled. It proves
 uniqueness even for nonconsecutive exponents of either sign.
 
@@ -1608,9 +1619,9 @@ It also enumerates all decompositions for \(127\) quartic and
 
 \subsection*{Use of generative AI}
 The author used generative AI tools for mathematical exploration,
-proof checking, manuscript editing, and preparation of the verification
-code and Lean formalization. The author takes responsibility for the
-arguments, computations, and text of this paper.
+proof checking and manuscript editing, and in preparing the
+verification code and the Lean formalization. The author is
+responsible for all arguments, computations and text in this paper.
 
 \begin{thebibliography}{99}
 

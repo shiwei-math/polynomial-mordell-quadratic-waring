@@ -25,8 +25,8 @@ for all positive definite integral forms fails in rank six.
 **COMPLETE PROOF** in the manuscript for Theorems 1 through 4.
 
 - **Theorem 1** bounds the row count by the actual column rank.
-  Let $R$ be an order of additive rank $e$ with involution and $X$
-  a finitely generated right $R$-module, torsion-free over the
+  Let $R$ be a ring with involution whose additive group is free of
+  rank $e$, and let $X$ be a finitely generated right $R$-module, torsion-free over the
   integers and rationally free of rank $d$. Any given sum
   $\sum_i f_i(x)^*f_i(y)$ of Hermitian squares of $R$-linear forms
   on $X$ can be rewritten with at most $4096(ed)^2 L_{ed}$ forms
