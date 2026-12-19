@@ -156,3 +156,11 @@ argument of Appendix A, the bit bound, the shorter pivot and improved
 thresholds, Theorem 2 on extremal orders, the obstructions of Section 6,
 the numerical examples and Theorems 4 and 5 remain outside this
 formalization.
+
+Version 3 keeps the ten locked propositions and the numbering of
+Theorems 1 through 5 unchanged. The integral bilinear equality in
+Theorem 2, the rank-seven and rank-eight bounds in Theorem 6, and
+the method limits in Theorem 7 are outside the Lean certificate.
+The manuscript gives the proofs. The [Python verifier](../verify_certificates.py)
+and [C++17 search](../ternary_certificate.cpp) check the finite parts
+by exact arithmetic.

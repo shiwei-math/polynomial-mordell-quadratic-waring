@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the accompanying preprint when using these results or the verification code."
 title: "The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders"
 type: software
-version: "2.0.0"
+version: "3.0.0"
 repository-code: "https://github.com/shiwei-math/polynomial-mordell-quadratic-waring"
 authors:
   - family-names: Chen
@@ -10,11 +10,12 @@ authors:
     affiliation: "Nanjing Tech University, Nanjing 211816, China"
     email: zabc@njtech.edu.cn
     orcid: "https://orcid.org/0009-0001-2523-700X"
-date-released: "2026-12-19"
+date-released: "2026-12-20"
 license: MIT
-doi: "10.5281/zenodo.25395771"
+doi: "10.5281/zenodo.25392546"
 keywords:
   - quadratic Waring problem
+  - integral bilinear forms
   - totally real orders
   - integral lattices
   - primitive embeddings
@@ -32,10 +33,19 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0001-2523-700X"
   year: 2026
   month: 12
-  version: "2.0.0"
-  doi: "10.5281/zenodo.25395771"
-  notes: "Preprint, December 19, 2026 (v2.0.0, DOI 10.5281/zenodo.25395771; Zenodo concept DOI 10.5281/zenodo.25392546)."
+  version: "3.0.0"
+  doi: "10.5281/zenodo.25392546"
+  notes: "Manuscript dated December 20, 2026 (v3.0.0). The DOI identifies the Zenodo concept across versions."
 references:
+  - type: unpublished
+    title: "The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders"
+    authors:
+      - family-names: Chen
+        given-names: Shiwei
+    year: 2026
+    version: "2.0.0"
+    doi: "10.5281/zenodo.25395771"
+    scope: "Earlier version containing the specialization theorem and the question on integral bilinear length."
   - type: unpublished
     title: "Quadratic Waring bounds, primitive lattice embeddings, and higher even powers"
     authors:

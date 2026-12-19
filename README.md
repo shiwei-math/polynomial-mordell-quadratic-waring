@@ -4,16 +4,70 @@
 Nanjing Tech University, Nanjing 211816, China<br>
 [zabc@njtech.edu.cn](mailto:zabc@njtech.edu.cn)
 
-Version 2.0.0 &middot; Manuscript dated December 19, 2026 &middot; [MIT license](LICENSE)
+Version 3.0.0 &middot; Manuscript dated December 20, 2026 &middot; [MIT license](LICENSE)
 
-[Paper](main.pdf) &middot; [LaTeX source](main.tex) &middot; [Exact certificates](verify_certificates.py) &middot; [Lean scope](lean/LEAN_SCOPE.md) &middot; [Citation](CITATION.cff)
+[Paper](main.pdf) &middot; [LaTeX source](main.tex) &middot; [Exact certificates](verify_certificates.py) &middot; [Ternary search](ternary_certificate.cpp) &middot; [Lean scope](lean/LEAN_SCOPE.md) &middot; [Citation](CITATION.cff)
 
 [Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) &middot; [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) &middot; [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) &middot; [Hexagon v1](https://hexagonmath.org/2612.03979v1)
 
 ## Main results
 
-**COMPLETE PROOF** in the manuscript. The Lean certificate covers the
-two bounds and the limit in Theorem 1, along with the other results listed below.
+Version 3 preserves the numbering of Theorems 1 through 5 and the
+independent proof in Appendix A. It answers the bilinear question
+following Theorem 2 in version 2 and adds Theorems 6 and 7.
+The Lean development is unchanged. Its scope is listed below.
+
+### Integral bilinear length and extremal orders
+
+**COMPLETE PROOF** in Theorem 2. Let $B(r,e)$ be the largest minimal
+length among polynomials that are sums of squares of integral bilinear
+forms in groups of $r$ and $e$ variables. For an order $R$ in a totally
+real field of degree $e$, let $g_R(r)$ measure sums of squares of
+linear forms in $r$ free variables. For all positive $r,e$, with the
+maximum over totally real fields,
+
+$$
+g_R(r)\le\max_{[K:\mathbb Q]=e}g_{\mathcal O_K}(r)
+=B(r,e)=g_{\mathbb Z}(re).
+$$
+
+A fixed Gram can lose length on restriction to products. For example,
+the product of two binary sums of two squares has a four-row identity
+Gram and a two-square decomposition. A block shear makes the restricted
+integral positive semidefinite Gram unique. The inverse shear then
+recovers every competing integral factor with its row count unchanged.
+
+For $e\ge2$ one sequence of cyclic totally real fields with pairwise
+coprime squarefree conductors attains the maximum eventually for each
+fixed $r$, simultaneously for any fixed finite list of arities.
+In any fixed totally real field the orders $\mathbb Z+m\mathcal O_K$
+attain it for all sufficiently large $m$ at each fixed $r$.
+
+In particular $P(R)=g_R(1)$, and the maximum of $P(\mathcal O_K)$ in
+degree $e$ is $g_{\mathbb Z}(e)$, with growth exponent two. The maxima
+in degrees five and six are 8 and 10. Individual fields may have
+smaller values. The statement concerns free variables. Equality with
+the general lattice invariant $G_R(r)$ and universal rank are separate
+questions.
+
+### Seven and eight variables
+
+**COMPLETE PROOF** of the bounds in Theorem 6. The lower endpoints are
+classical. The upper bounds improve [Kim and Oh (2002), Theorems 4.1
+and 4.2](https://doi.org/10.4064/aa104-2-5).
+
+| Variables | Kim and Oh | Theorem 6 | Proof of the new upper bound |
+| --- | --- | --- | --- |
+| 7 | $[11,24]$ | $[11,14]$ | Ten-square criterion, binary and ternary searches, lifting through all powers of three |
+| 8 | $[13,37]$ | $[13,32]$ | Boolean degree and counting in every binary quotient by a line |
+
+These intervals also apply to the degree maxima above when $re=7$
+or $8$. The rank-eight proof is independent of the ternary search.
+
+**OPEN**. The possible exact values left here are $11,12,13,14$ for
+$g_{\mathbb Z}(7)$ and $13,\ldots,32$ for $g_{\mathbb Z}(8)$.
+The fourteen-row residue example defeats one proposed shortening
+test. It gives no lower bound of fourteen on integral length.
 
 ### The quadratic Waring function
 
@@ -41,46 +95,34 @@ fails for $E_6$.
 **OPEN**. The bounds differ by a factor of order $(\log d)^3$.
 Whether $g_{\mathbb Z}(d)=\Theta(d^2)$ remains open.
 
-### Extremal Pythagoras numbers
+### Limits of the growth arguments
 
-For an order $R$ in a totally real field of degree $e$, let $g_R(r)$
-measure sums of squares of linear forms in $r$ free variables.
-Then $P(R)=g_R(1)$. Let $B(r,e)$ be the largest minimal length of a
-polynomial that is a sum of squares of integral bilinear forms in two
-groups of $r$ and $e$ variables. We have
+**COUNTEREXAMPLE** in Theorem 7. For unrestricted embedding, the
+reciprocal threshold for squared projected dual pivots has order
+$d\log d$ even with unlimited rows. A separate nonrepresentable
+family has an entire dual basis with squared norms of order
+$1/(d\log\log d)$. Neither family supplies long representable Grams.
 
-$$
-g_R(r)\le B(r,e)\le g_{\mathbb Z}(re),\qquad B(1,e)=g_{\mathbb Z}(e).
-$$
-
-Theorem 2 attains the first inequality in every degree. For $e\ge2$
-there is one sequence of cyclic totally real fields of degree $e$
-with pairwise coprime squarefree conductors such that for every fixed
-$r$, eventually $g_{\mathcal O_K}(r)=B(r,e)$. This holds simultaneously
-for any fixed finite list of arities. In a fixed field the orders
-$\mathbb Z+m\mathcal O_K$ attain the same equality for all sufficiently
-large $m$ at each fixed $r$.
-
-Thus the maximum of $P(\mathcal O_K)$ over totally real fields of
-degree $e$ is $g_{\mathbb Z}(e)$, with growth exponent two. The maxima
-in degrees five and six are 8 and 10. Individual fields may have smaller
-values. The argument concerns free variables and makes no assertion of
-equality with the general lattice invariant $G_R(r)$ or of
-$B(r,e)=g_{\mathbb Z}(re)$ in general. Universal rank is a separate question.
+**COMPLETE PROOF** in Theorem 7. Comparing the number of distinct
+representable Grams of a given trace with the number of all competing
+arrays at that trace can force at most order $d^2/\log^2 d$ rows.
+This order is attained and persists after quotienting by row signs and
+permutations. The proof counts disjoint pairs of short multisets with
+the same Gram. The sparse sharing result in Section 12 treats a
+relaxation with support slack and omits the mutual Gram equations.
 
 Appendix A gives an independent lower bound by sublattice packing.
 For all totally real orders of degree at most $E$, the bounds
 $c_Ed^2/L_d^2\le g_R(d)\le4096(Ed)^2L_{Ed}$ hold uniformly.
 The hard integral input may depend on $R$.
 
-## Changes from version 1
+## Results carried forward from versions 1 and 2
 
-The earlier manuscript was *Quadratic Waring bounds, primitive lattice
-embeddings, and higher even powers*. This version retains its four main
-theorems. The Lean guide now covers both bounds and the exponent in
-Theorem 1 of this version.
+Version 1 was *Quadratic Waring bounds, primitive lattice
+embeddings, and higher even powers*. The table maps its four
+main theorems to their locations in versions 2 and 3.
 
-| Version 1 | Version 2 | Scope |
+| Version 1 | Versions 2 and 3 | Scope |
 | --- | --- | --- |
 | Theorem 1 | Theorem 1 and Proposition 7.1 | Integer compression by rank and ordered Hermitian pairings in the additive span on rationally free modules. Theorem 1 adds the length lower bound and the exponent. |
 | Order bound in Theorem 1 | Theorem 2 and Appendix A | Sharp degree maximum, cyclic realizations, specialization in fixed fields and uniform lower bounds. |
@@ -127,27 +169,45 @@ in the linear case. Polynomial-time preprocessing remains open here.
 
 ## Exact certificates
 
-Run from this directory with Python 3.10 or later. All inputs are
-embedded and the program uses only the standard library.
+Run from this directory with Python 3.10 or later and a C++17-capable
+`g++` on the executable search path. The Python code uses only the
+standard library. All inputs are embedded. The driver compiles
+[ternary_certificate.cpp](ternary_certificate.cpp) in a temporary
+directory, runs one process for each of eight binary classes, and
+removes the executable on exit. No network access is needed.
 
 ~~~sh
 python -B verify_certificates.py
 ~~~
 
-**NECESSARY SIEVE** for the analytic arguments. The program checks
-finite cases in integer, rational, finite-field and cyclotomic arithmetic.
-It prints all 59 groups only after the assertions pass. This includes all
-29 original groups and 30 additional groups.
+All **84 groups** print only after every assertion has passed. This
+includes the 59 groups from version 2. Arithmetic uses integers,
+rationals, finite fields and cyclotomic rings. The rank-seven proof
+uses exhaustive finite searches. For the unbounded lifting and
+asymptotic arguments the checks are a **NECESSARY SIEVE**. The proofs
+are in the manuscript. The published genus theorems are inputs.
 
 | Paper | Selected checks |
 | --- | --- |
 | Section 2 | Truncated moments, 28,673 intersection sizes, 14,337 near copies, clique multiplicities and exhaustive signed factors on three trace spheres |
 | Sections 3&ndash;4 | 4,635 original parameter cases, 4,000 rank comparisons, 7,210 shorter-pivot parameter cases, 54,081 parity trials, two complete rounding examples, singular pullbacks and rank descent |
+| Section 5 | Unimodular block shears, the two-square identity, 2,226 skew matrices and 360 generator checks |
 | Section 5 | Fixed-field examples and direct Gauss sums in degrees 3, 4 and 6. Independent Jacobi sums and period trace forms in degrees 4, 6, 8, 9 and 12 include 48 degree-nine valuations that distinguish an index from its inverse |
 | Section 5 and Appendix A | 1,511 Fourier systems, the collapsed-phase obstruction, tensor minima, half-integral trace costs and visible bilinear coefficients |
 | Section 6 | Kernel determinants, code incidences, 717 integral matrices in an operator ball, even diagonals and strict volume gaps |
 | Sections 7&ndash;9 | Ordered quaternion products, a nonprincipal ideal, diagonal obstructions and two full lifts modulo six |
 | Section 10 | Unit powers, quartic moment collisions, exhaustive decompositions for 127 quartic and 31 sextic subsets, integer support reduction |
+| Section 11 | Lower witnesses, 135 singular classes, 377 binary records in 20 classes, two reductions to 11 then 8 classes |
+| Section 11 | 121,530 ternary nodes and 38,438,090 dependent-row trials, all 80 perpendicular spans and 240 fifth-row choices, fourteen-row control |
+| Section 11 | Small dependencies, codimensions, projected means and parity of fibers in rank eight |
+| Section 12 | 1,024 signed unit tests, 4,095 cyclic groups, 2,401 Schur evaluations, dyadic charges and exact sampling variance |
+| Section 12 | Trace allocations and spheres, 312 disjoint orbit collisions, sparse sharing and cancellation controls |
+
+Each `TERNARY-` line gives the four fixed positions, support counts at
+weights one through six, then the five traversal counts. These count
+nodes, dependent-row trials, trials passing the support stage after
+shortcuts, successful final-row shortcuts and leaves at nullity eight.
+A mismatch or failed leaf stops the run.
 
 The failure cases produce no case table.
 
@@ -155,7 +215,7 @@ The failure cases produce no case table.
 | --- | --- | --- |
 | `python -O verify_certificates.py` | 1 | Disabled assertions |
 | `python -B verify_certificates.py --mutate` | 1 | Corrupted primitive pivot changes the Gram |
-| `python -B verify_certificates.py --unknown` | 2 | Unrecognized option |
+| `python -B verify_certificates.py --unknown-flag` | 2 | Unrecognized option |
 | `python -B verify_certificates.py --mutate-gram` | 1 | Lost clique at fixed trace |
 | `python -B verify_certificates.py --mutate-gauss` | 1 | Wrong conjugate exponent at conductor 65 |
 | `python -B verify_certificates.py --mutate-inverse` | 1 | Degree-nine Jacobi valuation 5 versus a corrupted prediction of 2 |
@@ -166,7 +226,7 @@ The failure cases produce no case table.
 
 The 43 source files use Lean 4.34.1 and Mathlib `v4.34.1`. The original
 [specification lock](lean/SPEC.lock) is unchanged. A separate
-[lock](lean/EXPONENT_SPEC.lock) covers the new
+[lock](lean/EXPONENT_SPEC.lock) covers the version 2
 [statements](lean/MordellWaring/ExponentSpec.lean). The certificate checks
 
 - the signed integral count and pair-incidence recovery lemma in Section 2,
@@ -178,10 +238,11 @@ The 43 source files use Lean 4.34.1 and Mathlib `v4.34.1`. The original
 - the strict lower bound $\phi(s)>\sqrt{s/L_s}/64$,
 - the matrix, scalar and module compression results described in the Lean guide.
 
-Theorem 2, the shorter pivots and their improved thresholds, Section 6
-and the independent packing argument of Appendix A have analytic proofs
-with exact finite checks. They lie outside the Lean certificate, as do
-the bit bound, Theorems 4 and 5, and the numerical examples.
+Theorems 2, 6 and 7 lie outside the Lean certificate, including the
+bilinear equality, the degree and arity maxima, the small-rank bounds
+and the method limits. This boundary also excludes the shorter pivots
+and improved thresholds, Section 6, Appendix A, the bit bound,
+Theorems 4 and 5, and the numerical examples.
 
 The SHA-256 recorded in `lean/SPEC.lock` for `MordellWaring/Spec.lean` is
 
@@ -194,7 +255,7 @@ The SHA-256 of the lock file itself is
 
 The original declarations are `mordell_waring_poly`,
 `short_dual_primitive_embedding`, `large_minimum_and_scaling_embedding`
-and `order_pythagoras_poly`. The six new ones are `signed_count`,
+and `order_pythagoras_poly`. The six added in version 2 are `signed_count`,
 `pair_recovery`, `power_obstruction`, `gram_lower_bound`,
 `gZ_lower_bound` and `growth_exponent`. All ten checked types match
 their locked statements. The 51 selected axiom reports list only

@@ -1,16 +1,23 @@
 """Exact finite certificates for quadratic Waring and extremal Pythagoras numbers.
 
-Python 3.10 or later. All inputs are embedded. Matrix entries are integers or
-fractions. The embedding routines take compatible bases as input and
-check every Schur complement and inverse trace. No shortest-vector oracle
-or floating-point linear algebra is used.
+Python 3 (minor version 10 or later) and g++ with C++17 support.
+The ternary search uses the accompanying source file. All data are embedded.
+Matrix entries are integers or fractions. The embedding routines take
+compatible bases as input and check every Schur complement and inverse
+trace by exact arithmetic. No shortest-vector oracle is used.
 """
 import argparse
+import os
+import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from fractions import Fraction as Q
+from functools import lru_cache, reduce
 from itertools import combinations, combinations_with_replacement, product
 from math import comb, factorial, gcd, isqrt, prod
+from operator import xor
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 if not __debug__:
     print("GUARD: assertions disabled", file=sys.stderr)
@@ -2722,7 +2729,7 @@ SIGNATURE_LABELS = {
     "CLIQUE-BOUNDS": "endpoints intersections near_copies constant",
     "CLIQUE": "good duplicates failures grams near_events tie_events",
     "SIGNED": "matrices grams large_entries_present padded cancellations l1_ball bound",
-    "SEGRE-TENSOR": "choices sampled_minimum half_integral cross single_index double",
+    "SEGRE-TENSOR": "choices sampled_minimum half_integral cross single_index repeated_index",
     "FIELD": "N orbit minor discriminant negative_signs valuations leading inverse_tests twists units",
     "FREQUENCY": "degrees systems columns sum_e flat_loss",
     "PIVOTS": "pivots trials three_square_tails minors max_scaled_length",
@@ -2792,6 +2799,1239 @@ def check_extensions(args):
     return lines
 
 
+# Integral bilinear length and the small-rank witnesses.
+
+
+def signed_embedding(G, n):
+    """Return column vectors with the input Gram, or None after exhaustive search."""
+    m = len(G)
+    order = []
+    while len(order) < m:
+        order.append(
+            min(
+                (i for i in range(m) if i not in order),
+                key=lambda i: (G[i][i], -sum(abs(G[i][j]) for j in order), i),
+            )
+        )
+    count = [0] * (m + 1)
+
+    def dfs(cols, blocks):
+        j = len(cols)
+        count[j] += 1
+        if j == m:
+            return tuple(cols[order.index(i)] for i in range(m))
+        target = order[j]
+        v = [0] * n
+
+        def assign(k, left, needed):
+            if k == n:
+                if left or any(needed):
+                    return None
+                return dfs(
+                    cols + [tuple(v)], [tuple(vv[h] for vv in cols) + (v[h],) for h in range(n)]
+                )
+            hi = isqrt(left)
+            lo = -hi if any(blocks[k]) else 0
+            if k and blocks[k] == blocks[k - 1]:
+                hi = min(hi, v[k - 1])
+            for x in range(hi, lo - 1, -1):
+                rem = left - x * x
+                req = [f - x * c for f, c in zip(needed, blocks[k])]
+                if any(f * f > rem * h for f, h in zip(req, tails[k])):
+                    continue
+                v[k] = x
+                ans = assign(k + 1, rem, req)
+                if ans:
+                    return ans
+
+        tails = [[sum(a * a for a in c[k + 1 :]) for c in cols] for k in range(n)]
+        return assign(0, G[target][target], [G[t][target] for t in order[:j]])
+
+    ans = dfs([], [()] * n)
+    if ans:
+        assert mul(ans, trans(ans)) == G
+    return ans, tuple(count)
+
+
+SMALL_WITNESSES = (
+    (11, 54, (1, 1, 1, 1, 1, 1, 1, 0)),
+    (11, 45, (1, 1, 1, 1, 1, 1, 1, 0)),
+    (13, 135, (1, 1, 1, 1, 1, 1, 1, 1, 0)),
+    (5, 28, 18, (1, 1, 1, 2, 1, 2, 1, 0)),
+    (6, 12, 17, (1, 1, 2, 1, 2, 1, 1, 0)),
+    (7, 3, 13, (1, 1, 1, 1, 2, 1, 1, 0)),
+)
+
+
+def orthogonal_sum(*blocks):
+    n = sum(map(len, blocks))
+    g = [[0] * n for _ in range(n)]
+    j = 0
+    for b in blocks:
+        for i, r in enumerate(b):
+            g[j + i][j : j + len(b)] = r
+        j += len(b)
+    return g
+
+
+def small_witnesses():
+    A = ((2, 1), (1, 2))
+    K = ((2, 1), (1, 3))
+    out = []
+    for g, size, rk in [
+        (orthogonal_sum(A, A, A, ((2,),)), 11, 6),
+        (orthogonal_sum(((1,),), A, A, K), 11, 7),
+        (orthogonal_sum(A, A, A, K), 13, 8),
+    ]:
+        assert rank_mod(g, 2) == rk
+        cols, _ = signed_embedding(g, size)
+        assert cols
+        assert mul(cols, trans(cols)) == g
+        no, c = signed_embedding(g, size - 1)
+        assert no is None
+        out.append((size, det(g), c))
+    edges = ((0, 1), (1, 2), (2, 3), (3, 4), (2, 5))
+    E = tuple(
+        tuple(2 * (i == j) - int((min(i, j), max(i, j)) in edges) for i in range(6))
+        for j in range(6)
+    )
+    w = (0, 1, 0, 0, 0, 0, 2)
+    for r in [5, 6, 7]:
+        if r == 7:
+            g = orthogonal_sum(E, ((1,),))
+        else:
+            b = orthogonal_sum(E, ((0,),))
+            g = tuple(
+                tuple(b[i][j] + w[i] * w[j] + int(i == j == 0 and r == 5) for i in range(7))
+                for j in range(7)
+            )
+        g = list(map(list, g))
+        assert rank_mod(g, 2) == r and any(g[j][j] % 2 for j in range(7))
+        assert all(det([row[:k] for row in g[:k]]) > 0 for k in range(1, 8))
+        n = sum(g[j][j] for j in range(7))
+        no, c = signed_embedding(g, n)
+        assert no is None
+        out.append((r, det(g), n, c))
+    assert tuple(out) == SMALL_WITNESSES
+
+
+def shear(e, k):
+    return tuple(tuple(int(i == j) + k * (i + 1 == j) for j in range(e)) for i in range(e))
+
+
+def unshear(e, k):
+    return tuple(tuple((-k) ** (j - i) if j >= i else 0 for j in range(e)) for i in range(e))
+
+
+def polynomial(G, e):
+    out = {}
+    for i, row in enumerate(G):
+        for j, n in enumerate(row):
+            k = tuple(sorted((i // e, j // e))) + tuple(sorted((i % e, j % e)))
+            out[k] = out.get(k, 0) + n
+    return out
+
+
+def alternating(H):
+    return all(x == -y for a, b in zip(H, trans(H)) for x, y in zip(a, b))
+
+
+def bilinear():
+    """Gram fibers, integral inverses and the skew block equation."""
+    C = ((1, 0, 0, 1), (0, 1, -1, 0))
+    assert gram(C) != eye(4) and polynomial(gram(C), 2) == polynomial(eye(4), 2)
+    # Reusing a common shear leaves this shortening intact.
+    T = orthogonal_sum(shear(2, 29), shear(2, 29))
+    assert polynomial(gram(mul(C, T)), 2) == polynomial(gram(T), 2)
+    # Distinct blocks break the identity. Check singular and scalar blocks too.
+    T = orthogonal_sum(eye(2), shear(2, 5))
+    assert polynomial(gram(mul(C, T)), 2) != polynomial(gram(T), 2)
+    for r, e in [(1, 4), (3, 1), (3, 2), (4, 3)]:
+        for row in [[0] * (r * e), list(range(r * e))]:
+            G = gram([row])
+            M = max(row) ** 2
+            t = 4 * M + 1
+            T = orthogonal_sum(*(shear(e, i * t) for i in range(r)))
+            U = orthogonal_sum(*(unshear(e, i * t) for i in range(r)))
+            assert mul(T, U) == mul(U, T) == eye(r * e) and det(T) == 1
+            assert gram(mul(mul([row], T), U)) == G
+            assert all(abs(x) <= M for line in G for x in line)
+    totals = []
+    root = ((2, 1), (1, 2))
+    for G, e, n in [
+        (diag([1, 1, 1, 7]), 2, 7),
+        (orthogonal_sum(root, root, ((2, 1), (1, 3))), 3, 10),
+    ]:
+        columns, _ = signed_embedding(G, n)
+        assert columns and signed_embedding(G, n - 1)[0] is None
+        A = trans(columns)
+        M = max(G[i][i] for i in range(len(G)))
+        t = 4 * M + 1
+        T = orthogonal_sum(eye(e), shear(e, t))
+        inv = orthogonal_sum(eye(e), unshear(e, t))
+        assert mul(T, inv) == mul(inv, T) == eye(2 * e)
+        assert len(A) == n and mul(mul(A, T), inv) == A
+        assert gram(mul(A, T)) == mul(mul(trans(T), G), T)
+        choices = range(-2 * M, 2 * M + 1)
+        assert all((a + b) % t or a == -b for a in choices for b in choices)
+        k = hits = 0
+        for z in product(choices, repeat=e * (e - 1) // 2):
+            H = [[0] * e for _ in range(e)]
+            for (i, j), v in zip(combinations(range(e), 2), z):
+                H[i][j], H[j][i] = v, -v
+            w = alternating(mul(H, shear(e, t)))
+            assert w == (not any(z))
+            k += 1
+            hits += int(w)
+        totals.append((t, k, hits))
+    assert totals == [(29, 29, 1), (13, 2197, 1)]
+    # Test the exact two-block expansion on the elementary skew generators.
+    checks = 0
+    for e in range(1, 10):
+        N = tuple(tuple(int(i + 1 == j) for j in range(e)) for i in range(e))
+        images = []
+        for a, b in combinations(range(e), 2):
+            H = [[0] * e for _ in range(e)]
+            H[a][b], H[b][a] = 1, -1
+            NH, HN = mul(trans(N), H), mul(H, N)
+            images.append([x for row in add(NH, HN, -1) for x in row])
+            assert NH != HN
+            for i, j in [(0, 1), (1, 3), (4, 9)]:
+                U, V = shear(e, 17 * i), shear(e, 17 * j)
+                K = mul(mul(trans(U), H), V)
+                assert all(
+                    K[x][y] + K[y][x] == 17 * (i - j) * (NH[x][y] - HN[x][y])
+                    for x in range(e)
+                    for y in range(e)
+                )
+                checks += 1
+        if images:
+            assert rank_mod(images, 3) == comb(e, 2)
+    assert checks == 360
+
+
+# Binary row codes, subset tests and changes of basis.
+
+
+POINTS = range(128)
+UNITS = (1, 2, 4, 8, 16, 32, 64)
+CHAR = tuple(sum(1 << x for x in POINTS if (x & v).bit_count() & 1) for v in POINTS)
+SQUARE = tuple(sum(v << (7 * i) for i in range(7) if v & (1 << i)) for v in POINTS)
+
+
+def normalize(rows, scores):
+    """Return an equivalent multiset. Tie breaking need not be canonical."""
+    table = [0] * 128
+    span = [0]
+    tail = []
+    for x in sorted(rows, key=lambda x: (-scores[x], x)):
+        if x == 0 or table[x]:
+            tail.append(table[x])
+        else:
+            extra = [x ^ j for j in span]
+            for i, y in enumerate(extra, len(span)):
+                table[y] = i
+            span += extra
+    assert len(span) == 128
+    return UNITS + tuple(sorted(tail))
+
+
+def deletions(rows):
+    """Append v only if v may be marked for deletion by the invariant rule."""
+    # A zero beats everything. Otherwise take a most frequent point.
+    cnt = {v: rows.count(v) for v in rows}
+    mx = max(cnt.values())
+    if 0 in cnt:
+        yield 0, None
+        return
+    if mx > 1:
+        candidates = [0] + [x for x in cnt if cnt[x] + 1 >= mx]
+    else:
+        candidates = POINTS
+    # Word weights in the prefix, stored as masks of linear functionals.
+    w = [(1 << 128) - 1] + [0] * 8
+    for x in rows:
+        p = CHAR[x]
+        for j in range(8, 0, -1):
+            w[j] = (w[j] & ~p) | (w[j - 1] & p)
+        w[0] &= ~p
+    ties = [x for x in cnt if cnt[x] == mx]
+    for v in candidates:
+        if v == 0:
+            yield 0, None
+            continue
+        # Among non-coloops of top multiplicity, maximize the incidence
+        # counts on words of weights 2,...,8, lexicographically.
+        p = CHAR[v]
+        if cnt.get(v, 0) + 1 == mx:
+            singles = w[1] & ~p
+            cur = [x for x in ties if not CHAR[x] & singles]
+            lost = False
+            for j in range(2, 9):
+                if not cur:
+                    break
+                h = w[j - 1] & p
+                s = h.bit_count()
+                mask = h | (w[j] & ~p)
+                nex = []
+                for x in cur:
+                    k = (mask & CHAR[x]).bit_count()
+                    if k > s:
+                        lost = True
+                        break
+                    if k == s:
+                        nex.append(x)
+                else:
+                    cur = nex
+                    continue
+                break
+            if lost:
+                continue
+        yield v, w
+
+
+def weight_profile(rows, v, w):
+    if w is None:
+        # The zero always wins. Computing a fresh score here only saves duplicates.
+        w = [0] * 9
+        for j in range(128):
+            h = sum((j & x).bit_count() & 1 for x in rows)
+            if h <= 8:
+                w[h] |= 1 << j
+        masks = w[1:]
+    else:
+        p = CHAR[v]
+        masks = [(w[j] & ~p) | (w[j - 1] & p) for j in range(1, 9)]
+    result = {}
+    for x in rows:
+        c = CHAR[x]
+        s = 0
+        for m in masks:
+            s = (s << 7) + (m & c).bit_count()
+        result[x] = s
+    return result
+
+
+@lru_cache(maxsize=180000)
+def at_most_four(p):
+    # Binary elimination on seven packed rows.
+    pivots = [0] * 8
+    r = 0
+    while p:
+        x = p & 127
+        p >>= 7
+        while x:
+            i = x.bit_length()
+            if not pivots[i]:
+                pivots[i] = x
+                r += 1
+                if r == 5:
+                    return False
+                break
+            x ^= pivots[i]
+    return True
+
+
+def avoids(rows, v):
+    # All subsets not containing v have already passed in the parent.
+    # Start at the full list and remove up to len(rows)-10 old positions.
+    if len(rows) < 10:
+        return True
+    g = a = b = 0
+    for x in rows + (v,):
+        g ^= SQUARE[x]
+        b ^= a & CHAR[x]
+        a ^= CHAR[x]
+    for h in range(len(rows) - 9):
+        for sub in combinations(rows, h):
+            t, lo, hi = g, a, b
+            for x in sub:
+                t ^= SQUARE[x]
+                lo ^= CHAR[x]
+                hi ^= lo & CHAR[x]
+            if (lo & hi).bit_count() == 24:
+                return False
+            if at_most_four(t):
+                return False
+    return True
+
+
+def binary_census():
+    stage = {UNITS}
+    counts = []
+    for n in range(8, 17):
+        nxt = set()
+        tests = 0
+        for rows in stage:
+            for v, w in deletions(rows):
+                tests += 1
+                if avoids(rows, v):
+                    child = rows + (v,)
+                    nxt.add(normalize(child, weight_profile(child, v, w)))
+        counts.append((n, tests, len(nxt)))
+
+        if n == 15:
+            residual = sorted(nxt)
+        stage = nxt
+    return tuple(counts), residual
+
+
+# Append these eight rows to the ordered unit basis. Indices start at zero.
+BINARY_TYPES = tuple(
+    UNITS + tail
+    for tail in (
+        (0, 0, 0, 0, 57, 92, 110, 115),
+        (0, 0, 29, 46, 79, 118, 118, 118),
+        (0, 0, 51, 85, 105, 126, 126, 126),
+        (0, 15, 15, 15, 60, 86, 106, 127),
+        (0, 15, 55, 55, 55, 91, 108, 113),
+        (0, 30, 57, 75, 94, 114, 114, 114),
+        (0, 51, 60, 60, 60, 86, 106, 115),
+        (15, 51, 51, 60, 60, 86, 106, 115),
+        (15, 55, 55, 55, 55, 91, 108, 113),
+        (15, 55, 55, 55, 91, 91, 108, 113),
+        (29, 46, 79, 118, 118, 118, 118, 118),
+        (30, 30, 57, 75, 85, 103, 121, 121),
+        (39, 60, 60, 78, 91, 114, 114, 114),
+        (51, 60, 60, 60, 60, 79, 86, 106),
+        (51, 85, 105, 126, 126, 126, 126, 126),
+        (57, 94, 94, 94, 94, 103, 108, 114),
+        (60, 60, 60, 91, 91, 103, 106, 113),
+        (60, 60, 77, 77, 86, 106, 113, 127),
+        (60, 91, 91, 103, 103, 103, 106, 113),
+        (86, 86, 86, 86, 89, 99, 108, 127),
+    )
+)
+CORE = {0: 1920, 1: 12672, 2: 12672, 3: 1920, 4: 3712, 5: 1920, 6: 1920, 8: 3840}
+STAGES = (
+    (8, 128, 8),
+    (9, 331, 66),
+    (10, 1890, 352),
+    (11, 7482, 1515),
+    (12, 26729, 4752),
+    (13, 51216, 8794),
+    (14, 73536, 3695),
+    (15, 22440, 377),
+    (16, 1054, 0),
+)
+
+
+def profiles(rows):
+    masks = [0] * 16
+    for x in POINTS:
+        k = sum((x & v).bit_count() & 1 for v in rows)
+        masks[k] |= 1 << x
+    return (
+        tuple(m.bit_count() for m in masks),
+        {v: (rows.count(v), *((m & CHAR[v]).bit_count() for m in masks)) for v in set(rows)},
+    )
+
+
+def isomorphic(src, dst, p, q):
+    """All images of a row basis, pruning by labels on occupied points."""
+    s, t = Counter(src), Counter(dst)
+    if s[0] != t[0] or Counter(p.values()) != Counter(q.values()):
+        return False
+    vals = {a: [x for x in q if q[x] == a and x] for a in p.values()}
+    source = [0]
+    levels = []
+    for x in sorted(p, key=lambda x: len(vals[p[x]])):
+        if x in source:
+            continue
+        new = [x ^ y for y in source]
+        levels.append((vals[p[x]], tuple(p.get(z) for z in new)))
+        source += new
+    if len(source) != 128:
+        return False
+
+    def visit(img, depth):
+        if depth == 7:
+            return True
+        choices, labels = levels[depth]
+        for x in choices:
+            if x in img:
+                continue
+            new = [y ^ x for y in img]
+            if all(q.get(z) == a for z, a in zip(new, labels)) and visit(img + new, depth + 1):
+                return True
+        return False
+
+    return visit([0], 0)
+
+
+def binary_checks():
+    bins = defaultdict(list)
+    for i, arr in enumerate(BINARY_TYPES):
+        assert len(arr) == 15 and arr[:7] == (1, 2, 4, 8, 16, 32, 64)
+        hist, p = profiles(arr)
+        bins[hist].append((i, p))
+
+    @lru_cache(None)
+    def label(arr):
+        hist, lab = profiles(arr)
+        for i, other in bins[hist]:
+            if isomorphic(arr, BINARY_TYPES[i], lab, other):
+                return i
+        return -1
+
+    assert [label(tuple(sorted(x))) for x in BINARY_TYPES] == list(range(20))
+    counts, residual = binary_census()
+    assert counts == STAGES and len(residual) == 377
+    tally = Counter(label(tuple(sorted(arr))) for arr in residual)
+    assert set(tally) == set(range(20))
+    # A four-coordinate signed reflection has unknown binary translation z.
+    # For each possible z, all translates by row combinations are available.
+    # Backward induction from the eight cases tested over the ternary field.
+    solved = set(CORE)
+    rounds = []
+    while len(solved) < len(BINARY_TYPES):
+        new = {}
+        for i, arr in enumerate(BINARY_TYPES):
+            if i in solved:
+                continue
+            for loc in combinations(range(15), 4):
+                if reduce(xor, (arr[j] for j in loc)):
+                    continue
+                span = {0}
+                for j in loc:
+                    span |= {x ^ arr[j] for x in span}
+
+                def child(z, loc=loc, arr=arr):
+                    return label(tuple(sorted(v ^ z if j in loc else v for j, v in enumerate(arr))))
+
+                if all(any(child(z ^ v) in solved | {-1} for v in span) for z in POINTS):
+                    new[i] = loc
+                    break
+        assert new
+        rounds.append(new)
+        solved.update(new)
+    return tuple(tally[i] for i in range(20)), rounds
+
+
+def e8_check():
+    # Twice a basis of roots, with the last seven a D7 basis.
+    b = [(1,) * 8]
+    for j in range(1, 7):
+        b.append(tuple(2 * ((i == j) - (i == j + 1)) for i in range(8)))
+    b.append((0, 0, 0, 0, 0, 0, 2, 2))
+    assert abs(det(b)) == 2**8
+    assert all(dot(x, x) == 8 for x in b)
+    vec = [
+        tuple(sum(b[j][i] for j in range(8) if m >> j & 1) for i in range(8)) for m in range(256)
+    ]
+    assert all(dot(x, x) % 8 == 0 for x in vec)
+    singular = {m for m, x in enumerate(vec) if dot(x, x) % 16 == 0}
+    assert len(singular) == 136 and 2 * len(singular) - 256 == 16
+
+    # Test membership in four times the root lattice, checking both cosets of D8.
+    def equals_start(x):
+        y = tuple(a - 4 * (i == 0) for i, a in enumerate(x))
+        return all(a % 4 == y[0] % 4 for a in y) and y[0] % 2 == 0 and sum(y) % 8 == 0
+
+    seen = {m for m, x in enumerate(vec) if equals_start(x)}
+    assert len(seen) == 1 and seen <= singular - {0}
+    stack = list(seen)
+    while stack:
+        m = stack.pop()
+        for j, r in enumerate(b):
+            t = dot(vec[m], r)
+            assert t % 4 == 0
+            c = m ^ (((t // 4) & 1) << j)
+            assert c in singular - {0}
+            if c not in seen:
+                seen.add(c)
+                stack.append(c)
+    assert seen == singular - {0}
+    return len(seen)
+
+
+TRIALS = {
+    0: ((15, 101, 287, 409, 323, 229), (54676, 19181356, 115475, 1023751, 12)),
+    1: ((15, 73, 151, 193, 203, 205), (23452, 7098749, 57229, 818359, 4)),
+    2: ((14, 73, 139, 149, 154, 187), (5523, 1471170, 32196, 45106, 3)),
+    3: ((15, 41, 47, 113, 159, 193), (12091, 3559954, 39767, 259027, 0)),
+    4: ((15, 53, 67, 85, 111, 169), (11323, 3137497, 48334, 86361, 0)),
+    5: ((14, 56, 71, 95, 104, 129), (1442, 374462, 6658, 11834, 1)),
+    6: ((15, 57, 79, 109, 107, 161), (5044, 1429386, 16795, 264064, 2)),
+    8: ((15, 61, 47, 89, 91, 213), (7979, 2185516, 33540, 88901, 0)),
+}
+ORBITS = (12, 36, 6, 18, 54, 4, 2, 2, 54, 108, 36, 1, 2, 1, 6, 1, 1, 24, 1, 8)
+MOVES = [
+    {
+        7: (6, 7, 10, 14),
+        11: (6, 7, 9, 12),
+        12: (6, 7, 8, 11),
+        13: (6, 7, 8, 12),
+        15: (6, 8, 13, 14),
+        16: (6, 10, 13, 14),
+        17: (9, 11, 12, 13),
+        18: (6, 8, 13, 14),
+        19: (7, 11, 12, 13),
+    },
+    {9: (8, 9, 11, 12), 10: (10, 11, 12, 13), 14: (10, 11, 12, 13)},
+]
+
+
+def ternary():
+    """Recompile from source, then check two complete output lines per array."""
+    assert CORE.keys() == TRIALS.keys()
+    totals = tuple(map(sum, zip(*(tree for _, tree in TRIALS.values()), strict=True)))
+    assert totals == (121530, 38438090, 349994, 2597403, 22)
+    source = Path(__file__).resolve().with_name("ternary_certificate.cpp")
+    # Send source on stdin so the toolchain need not encode the project path.
+    # Keep object, executable and compiler intermediates off the source tree.
+    with TemporaryDirectory(prefix="waring-", dir=os.environ.get("TEMP")) as tmp:
+        directory = Path(tmp).resolve()
+        executable = directory / ("ternary.exe" if os.name == "nt" else "ternary")
+
+        def run(cmd, data):
+            process = subprocess.run(
+                cmd,
+                cwd=directory,
+                input=data,
+                capture_output=True,
+                env=dict(os.environ, TMPDIR=str(directory)),
+            )
+            if process.returncode or process.stderr:
+                raise RuntimeError((cmd, process.returncode, process.stdout, process.stderr))
+            return process.stdout.decode("ascii").splitlines()
+
+        flags = ["-static"] if os.name == "nt" else []
+        compiler_output = run(
+            [
+                "g++",
+                "-std=c++17",
+                "-O3",
+                "-pipe",
+                "-Wall",
+                "-Wextra",
+                "-pedantic-errors",
+                *flags,
+                "-x",
+                "c++",
+                "-",
+                "-o",
+                str(executable),
+            ],
+            source.read_bytes(),
+        )
+        assert not compiler_output and executable.is_file()
+        results = []
+        for number, mask in CORE.items():
+            rows = BINARY_TYPES[number]
+            # Prioritize rows hit by either solution of B x = diag(B).
+            rhs = reduce(xor, rows)
+            chars = [
+                x
+                for x in POINTS
+                if reduce(xor, (y for y in rows if (x & y).bit_count() % 2), 0) == rhs
+            ]
+            assert len(chars) == 2
+
+            def key(j, rows=rows, chars=chars):
+                hit = any((x & rows[j]).bit_count() % 2 for x in chars)
+                return (not hit, rows.count(rows[j]), j)
+
+            order = sorted(range(15), key=key)
+            data = " ".join(map(str, (*rows, *order, mask))) + "\n"
+            a, b = run([str(executable)], data.encode("ascii"))
+            assert a.split()[0] == "single" and b.split()[0] == "tree"
+            observed = (tuple(map(int, a.split()[1:])), tuple(map(int, b.split()[1:])))
+            assert observed == TRIALS[number], (number, observed, TRIALS[number])
+            fixed = tuple(j for j in range(15) if mask >> j & 1)
+            results.append((f"TERNARY-{number}", f"positions={fixed} {a} {b}"))
+        return results
+
+
+def triple_span():
+    vs = list(product(range(3), repeat=4))
+    triples = [x for x in vs if x.count(0) == 1]
+    for a in vs:
+        if not any(a):
+            continue
+        lines = [
+            x
+            for x in triples
+            if sum(i * j for i, j in zip(x, a)) % 3 == 0 and rank_mod([a, x], 3) == 2
+        ]
+        assert lines and rank_mod(lines, 3) == 3
+        for y in range(3):
+            assert any(
+                (y + u * a[i] + v * a[j]) % 3 == 0
+                for i, j in combinations(range(4), 2)
+                for u, v in product((1, -1), repeat=2)
+            )
+    return len(vs) - 1
+
+
+def bits(q, x, sign):
+    g, a, b = q
+    return g ^ SQUARE[x], a ^ CHAR[x], b ^ ((a if sign > 0 else ~a) & CHAR[x])
+
+
+def short(q):
+    return at_most_four(q[0]) or (q[1] & q[2]).bit_count() == 24
+
+
+def fourteen_row_control():
+    """A residue pair surviving the same test with budget three."""
+    rows = BINARY_TYPES[0][:7] + BINARY_TYPES[0][8:]
+    q = reduce(lambda a, x: bits(a, x, 1), rows, (0, 0, 0))
+
+    @lru_cache(None)
+    def passes(a):
+        return all(
+            not short(reduce(lambda u, x: bits(u, x, -1), t, q))
+            for j in range(4)
+            for t in combinations(a, j)
+        )
+
+    assert passes(rows)
+    vectors = (
+        (15480, 0),
+        (7281, 3168),
+        (7282, 3168),
+        (7284, 3168),
+        (6320, 0),
+        (6448, 0),
+        (6704, 0),
+    )
+    gen = [tuple(((s >> i) & 1) * (1 - 2 * ((m >> i) & 1)) for i in range(14)) for s, m in vectors]
+    assert rank_mod(gen, 3) == 7
+    relations = set()
+    for coeffs in product(range(3), repeat=7):
+        z = tuple((sum(a * b for a, b in zip(h, coeffs)) + 1) % 3 - 1 for h in zip(*gen))
+        if any(z) and next(x for x in z if x) == 1:
+            relations.add(z)
+    assert len(relations) == 1093
+
+    def projrank(ix):
+        # Subtract the dimension of the kernel supported on ix from |ix|.
+        rest = [tuple(x for i, x in enumerate(s) if i not in ix) for s in gen]
+        return len(ix) - 7 + rank_mod(rest, 3)
+
+    assert min(projrank(t) for t in combinations(range(14), 4)) >= 2
+    cuts = []
+    six = 0
+    for z in sorted(relations):
+        loc = tuple(i for i, x in enumerate(z) if x)
+        k = len(loc)
+        val = reduce(xor, (rows[i] for i in loc))
+        if k == 6:
+            six += 1
+            assert passes(tuple(sorted(x ^ val if z[i] else x for i, x in enumerate(rows))))
+        for j in range((9 - k) // 3 + 1):
+            for flip in combinations(loc, j):
+                lift = tuple(-2 * x if i in flip else x for i, x in enumerate(z))
+                cuts.append(
+                    (lift, reduce(xor, (rows[i] for i in loc if i not in flip), 0), 9 - k - 3 * j)
+                )
+
+    @lru_cache(None)
+    def conflict(a, b):
+        q2 = bits(bits(q, a, -1), b, -1)
+        return short(q2), tuple(i for i, x in enumerate(rows) if short(bits(q2, x, -1)))
+
+    compatible = 0
+    for (u, a, g), (v, b, h) in combinations_with_replacement(cuts, 2):
+        if sum(x * y for x, y in zip(u, v)) ** 2 <= g * h:
+            compatible += 1
+            fail, where = conflict(a, b)
+            assert not fail and all(u[i] or v[i] for i in where)
+    return len(relations), six, len(cuts), compatible
+
+
+def binary_square8(x):
+    return sum(x << (8 * j) for j in range(8) if x >> j & 1)
+
+
+def eight_checks():
+    # Nonempty dependencies of <=10 distinct nonzero squares have sizes 7,8.
+    possible = {}
+    for m in range(1, 11):
+        dims = [d for d in range(1, m // 2 + 1) if m < (1 << d)]
+        if dims:
+            possible[m] = dims
+    assert possible == {6: [3], 7: [3], 8: [4], 9: [4], 10: [4, 5]}
+    assert 6 > 2 ** (3 - 1)  # a self-dual row span would force an affine plane
+    # Sum of the squares on a complete subspace or affine cube of dimension >=3.
+    for d in [3, 4]:
+        assert not reduce(xor, (binary_square8(v) for v in range(1 << d)))
+        assert not reduce(xor, (binary_square8((1 << d) | v) for v in range(1 << d)))
+    # 9 and the first 10 case leave at most six in a punctured four-space.
+    # The self-dual second 10 case leaves six in an affine four-space.
+    assert (15 - 9, 15 - 10, 16 - 10) == (6, 5, 6)
+
+    def options(c, t):
+        bound = 6 - c
+        return {(w, j) for w in (6, 7) for j in range(t + 1) if w + t - 2 * j <= bound}
+
+    assert [options(1, t) for t in range(5)] == [
+        set(),
+        {(6, 1)},
+        {(6, 2), (7, 2)},
+        {(6, 2), (6, 3), (7, 3)},
+        {(6, 3), (6, 4), (7, 3), (7, 4)},
+    ]
+    assert [options(2, t) for t in range(4)] == [set(), set(), {(6, 2)}, {(6, 3), (7, 3)}]
+    # d=27. A basis point outside the shift span must occur in at least seven extra supports.
+    for t in [3, 4]:
+        assert (1 << t) - 1 < 27
+        bound = comb(3, 2) + 1 if t == 3 else 1 + comb(4, 3)
+        assert bound < 7
+    # d=26. All basis points occur. Count them along the shared line or affine plane.
+    assert 26 % 3 not in {3 % 3, 4 % 3, (4 + 2) % 3}
+    assert 28 * 32 > 128 * 6
+    assert [s for s in range(25, 34) if 255 * s - comb(s + 1, 2) <= 25 * 255] == [25, 26]
+    for s in [25, 26]:
+        assert 2 * (s - 25) + 1 < 6
+        assert comb(s - (s - 25), 2) > 255
+    # Restore one direction. A nonzero difference has two-point fibers.
+    for direction in range(1, 256):
+        fibers = Counter(min(v, v ^ direction) for v in range(256))
+        assert len(fibers) == 128 and set(fibers.values()) == {2}
+        for v in range(256):
+            assert (min(v, v ^ direction) == 0) == (v in (0, direction))
+    for c in range(3, 6):
+        r = 28 - c
+        K = 6 - c
+        assert K - 1 == r - 23 and 2 * K - 1 < 6
+    assert 26 - 2 - 23 < 2
+    return (7, 8, 25, 26, comb(25, 2))
+
+
+# Limits of unrestricted embedding, trace counting and sparse row sharing.
+
+
+def distance2(x):
+    return min(x % 1, (-x) % 1) ** 2
+
+
+def shear_control():
+    # P=tI. Each row of W has four t/2 entries with cyclic supports.
+    # All nonzero x with norm^2 < 2 are signed unit vectors.
+    n = 512
+    t = 32 * n + 2
+    assert Q(n, 256) == 2 and t % 4 == 2
+    W = [{(i + j) % n: t // 2 for j in range(4)} for i in range(n)]
+    count = 0
+    for row in W:
+        for sign in (-1, 1):
+            cost = 1 + sum(distance2(Q(sign * w, t)) for w in row.values())
+            assert cost >= Q(n, 256), "nonzero top row violates the shear cost"
+            count += 1
+    assert count == 1024
+    # The overlap of the four consecutive positions is 4,3,2,1,0.
+    errors = []
+    for overlap in range(5):
+        entry = Q(t * overlap, 4)
+        rounded = (entry + Q(1, 2)) // 1
+        errors.append(rounded - entry)
+    assert errors == [0, Q(1, 2), 0, Q(1, 2), 0]
+    assert n * max(errors) <= n // 2 <= t
+    return count
+
+
+def characters():
+    for m in range(2, 4097):
+        hits = 3 * m // 4 - (m + 3) // 4 + 1
+        assert 3 * hits >= m and 1 - Q(hits, 2 * m) <= Q(5, 6)
+        if m <= 128:
+            assert hits == sum(4 * j >= m and 4 * j <= 3 * m for j in range(m))
+    assert 6 * 257 < 2**11
+    assert Q(11, 256) + Q(1, 16) == Q(27, 256) < Q(1, 4)
+    assert 2 * 5**4 < 6**4
+    # Full finite ensemble for a dyadic diagonal top block.
+    counts = Counter()
+    for entries in product(range(2), repeat=9):
+        n_hit = sum(entries[j] for j in range(3))
+        counts[n_hit] += 1
+    assert counts == {j: 64 * comb(3, j) for j in range(4)}
+    assert sum(Q(c, 2**j) for j, c in counts.items()) == 512 * Q(3, 4) ** 3
+    return 4095, sum(counts.values())
+
+
+def extension():
+    P = [[17, 3], [3, 19]]
+    W = [[6, 2], [3, 5]]
+    t = 16
+    shift = t + 10 * len(P)
+    Pi = inv(P)
+    A = mul(Pi, W)
+    assert mul(P, A) == W
+    U = mul(trans(A), W)
+    R = [[(x + Q(1, 2)) // 1 for x in row] for row in U]
+    assert R == trans(R)
+    E = [tuple(x - y for x, y in zip(r, s, strict=True)) for r, s in zip(R, U, strict=True)]
+    assert 0 < max(abs(x) for r in E for x in r) <= Q(1, 2)
+    S = add(scale(eye(2), shift), E)
+    Si = inv(S)
+    G = [P[i] + W[i] for i in range(2)] + [
+        trans(W)[i] + add(R, scale(eye(2), shift))[i] for i in range(2)
+    ]
+    Gi = inv(G)
+    assert mul(G, Gi) == eye(4)
+    assert max(Si[i][i] for i in range(2)) <= Q(1, t + 9 * len(P))
+    assert max(Pi[i][i] for i in range(2)) <= Q(2, t)
+    checks = 0
+    for v in product(range(-3, 4), repeat=4):
+        x, y = v[:2], v[2:]
+        w = tuple(y[j] - dot(x, col) for j, col in enumerate(trans(A)))
+        left = dot(v, [dot(row, v) for row in Gi])
+        top = dot(x, [dot(row, x) for row in Pi])
+        tail = dot(w, [dot(row, w) for row in Si])
+        assert left == top + tail and tail >= 0
+        assert not any(x) or top >= Q(1, t + 8 * len(P))
+        checks += 1
+    # Check the exact trace identity independently on a genuine integral factor.
+    X = [(2, 0), (0, 3), (1, -1), (0, 0), (0, 0)]
+    Y = [(2, 1), (-1, 2), (1, -2), (1, 3), (2, 1)]
+    P = gram(X)
+    W = mul(trans(X), Y)
+    A = mul(inv(P), W)
+    negative = [tuple(-x for x in row) for row in mul(X, A)]
+    neg_schur = [tuple(-x for x in row) for row in mul(trans(W), A)]
+    assert gram(add(Y, negative)) == add(gram(Y), neg_schur)
+    return checks
+
+
+def upper_parameters():
+    assert 4 * 9 * 2**4 <= 5**4
+    assert 7 * 256 == 1792
+    assert 6 * (1 + 1792 // 2) < 2**13 and Q(26, 256) < Q(1, 4)
+    cases = 0
+    for k in [8192, 8193, 8447, 8448, 16383, 16384]:
+        for n in [2**k, 2**k + 1, 2 ** (k + 1) - 1]:
+            t = n * (k // 256)
+            D = n * (n + 1) // 2
+            assert 32 * n <= t and k * n <= 512 * t and 256 * t <= k * n
+            assert (2 * isqrt(n) + 1) ** 2 >= n
+            assert D * k - 2 > 52 * n * t
+            assert 4096 * t >= 2 * (2 * n + 1) * (k + 3)
+            assert 2 * (t - 8 * n) > t + 11 * n and t - 8 * n > Q(t, 2)
+            assert (
+                t + 8 * n < t + 9 * n <= t + 10 * n - Q(n, 2) <= t + 10 * n + Q(n, 2) <= t + 11 * n
+            )
+            assert (t + 8 * n) + (t + 11 * n) <= 7 * t
+            cases += 1
+    return cases
+
+
+def factor_spheres():
+    # Canonical row sign (first nonzero positive). Increasing trace enumerates
+    # all sums allowing arbitrary repetition and arbitrary nonzero row count.
+    totals = []
+    wins = []
+    for d, cap, heights in [(2, 12, (2, 3, 4)), (3, 9, (2, 3, 4)), (4, 6, (2, 3, 4))]:
+        rows = []
+        q = isqrt(cap)
+        for a in product(range(-q, q + 1), repeat=d):
+            p = dot(a, a)
+            if not 1 <= p <= cap or next(x for x in a if x) < 0:
+                continue
+            v = tuple(a[i] * a[j] for i in range(d) for j in range(i, d))
+            assert sum(abs(z) for z in a) ** 2 <= p * p
+            rows.append((p, v))
+        counts = [set() for _ in range(cap + 1)]
+        counts[0].add((0,) * (d * (d + 1) // 2))
+        for p, v in rows:
+            for s in range(p, cap + 1):
+                for a in counts[s - p]:
+                    counts[s].add(tuple(x + y for x, y in zip(a, v, strict=True)))
+        sphere = [1] + [0] * cap
+        for n in range(1, d * max(heights) + 1):
+            sphere = [
+                sphere[k] + 2 * sum(sphere[k - j * j] for j in range(1, isqrt(k) + 1))
+                for k in range(cap + 1)
+            ]
+            if n % d == 0 and n // d in heights:
+                for L in range(cap + 1):
+                    if len(counts[L]) > sphere[L]:
+                        wins.append((d, L, n // d, len(counts[L]), sphere[L]))
+                    assert sphere[L] <= 2**L * comb(n + L, L)
+                    if L <= n:
+                        assert sphere[L] >= 2**L * comb(n, L)
+        totals.append((len(rows), sum(map(len, counts)), sphere[-1]))
+    assert wins == [
+        (2, 8, 2, 49, 24),
+        (2, 12, 2, 113, 96),
+        (3, 8, 2, 1485, 1020),
+        (3, 9, 2, 2615, 876),
+    ]
+    assert totals == [(18, 521, 31808), (61, 5640, 472760), (116, 4350, 525952)]
+    return tuple(totals), len(wins)
+
+
+def trace_parameters():
+    B = 2**12
+    A = 2**24
+    assert 12 * 2**8 <= B and 18 * 2**7 <= B
+    assert 256 * B * 16 == A
+    assert sum(Q(j, 2**j) for j in range(128)) == 2 - Q(129, 2**127)
+    assert Q(2, 16) + 2 < 5
+    assert 128**8 <= 2**128 and 129**8 < 2 * 128**8
+    assert 16 * 128**3 <= A * 2**128 and 129**3 < 2 * 128**3
+    assert 2**24 * 2 < 2**128
+    cases = 0
+    for w in (128, 129, 191, 192, 255, 256, 511, 1024, 4096):
+        for d in (2**w, 2**w + 1, 2 ** (w + 1) - 1):
+            H = (A * d * d + w * w - 1) // (w * w)
+            N = H * d
+            D = d * (d + 1) // 2
+            assert B <= H <= 2**10 * d * d and 16 * w * d * d <= N <= 2**10 * d**3
+            assert (4 * d * d) ** 4 * 2 ** (3 * w) <= N**4
+            assert 4 * B * d * d <= d * H and N >= 4 * B * d * d
+            assert 3 * w - 28 >= 2 * w
+            assert D * 16 <= 9 * d * d and D * (3 * w + 15) < 2 * w * d * d
+            assert (N - 4) > max(4 * D, 2 * D * (3 * w + 15))
+            for L in (1, H // B - 1, H // B, H // B + 1, H, d * d, 4 * d * d):
+                if L < 1:
+                    continue
+                b0 = Q(B * L, H)
+                assert b0 <= min(L, d)
+                assert Q(256 * d * d, w * w) * b0 <= Q(L, 16)
+                assert N >= B * L
+                cases += 1
+    return cases
+
+
+def orbit_controls():
+    dimensions = 0
+    for w in (32768, 32769, 65535, 65536, 131072):
+        for d in (2**w, 2 ** (w + 1) - 1):
+            H0 = (2**24 * d * d + w * w - 1) // (w * w)
+            H = 2**512 * H0
+            assert d <= H0 and 32 * H0 <= d * d and H <= d**3
+            assert 2 * H <= 2 ** (4 * w) and H >= 8 * w + 8
+            assert 2 ** (w // 2) * w <= 8 * d
+            assert Q(24 * w, 64) * H + 4 * d <= (w // 2) * H
+            assert 256 < 513
+            h = min(H, d * d // 16)
+            N = h * d
+            D = d * (d + 1) // 2
+            assert H0 <= h and 16 * w * d * d <= N <= d**3
+            assert D * (3 * w + 5) < 2 * w * d * d
+            assert 4 * h * 4 * w <= w * d * d and N - 4 > 4 * D
+            assert (N - 4) * 2 - w * d * d > 4 * D * (3 * w + 5)
+            for L in (H + 1, w * H // 64):
+                t = L - 4
+                m = (t + w - 1) // w
+                assert m * d >= t and m * w <= 2 * L and m + 4 <= H
+                assert 4 * (w + 2) < L
+            dimensions += 1
+    # Independent enumeration of two disjoint, Gram-preserving injections.
+    n = 3
+    rows = [v for v in product((-1, 0, 1), repeat=n) if any(v) and next(x for x in v if x) > 0]
+    e = (1, 0, 0)
+    f = (2, 0, 0)
+    base = {t for t in combinations_with_replacement(rows, 4) if sum(dot(v, v) for v in t) == 7}
+    left = set()
+    right = set()
+    for t in base:
+        a = tuple(sorted(t + (e,) * 4))
+        b = tuple(sorted(t + (f,)))
+        assert gram(a) == gram(b)
+        left.add(a)
+        right.add(b)
+    assert len(left) == len(right) == len(base) and left.isdisjoint(right)
+    assert len(base) == 312
+    return dimensions, len(base)
+
+
+def round_controls():
+    assert 2**32 >= 1024 * 16**2 and 4 * 16**2 > 17**2
+    assert 4 * 2 <= 3**2 and 6 * (1 + 3) <= 32
+    assert Q(1, 128) + Q(1, 8) + Q(1, 128) + Q(1, 8) < (1 - Q(5, 16)) / 2
+    assert Q(18, 2048) < Q(1, 24)
+    for J in (2**17, 2**17 + 1, 2**18 - 1, 2**18):
+        first = (J + 1) // 2
+        B = 2 * (J // 4096)
+        assert 3 * (J - 1 - first) >= J
+        assert B * 2048 <= J <= 2**first and 4 * 2 ** (J - 2) == 2**J
+        assert 8 <= B // 2
+    checks = 0
+    for w in range(16, 161):
+        n = 2**w
+        for r in range(w + 1):
+            p = 2 ** (w - r)
+            scores = [
+                Q(5 + r, 2**j)
+                for j in range(w.bit_length())
+                if 4 * 2**j <= w and p > (n >> (4 * 2**j))
+            ]
+            assert sum(scores, Q(0)) <= 18
+            checks += 1
+    # Exact expectation of the sample average for a small nontrivial population.
+    rows = [(1, 1), (1, 0)]
+    budget = 4
+    grams = [gram([r]) for r in rows]
+    mass = [dot(r, r) for r in rows]
+    target = add(*grams)
+    pop = [
+        tuple(Q(budget * x, m) for line in g for x in line)
+        for g, m in zip(grams, mass, strict=True)
+    ] + [(Q(0),) * 4]
+    mass.append(budget - sum(mass))
+    target = tuple(x for r in target for x in r)
+    assert [
+        Q(sum(m * v[j] for m, v in zip(mass, pop, strict=True)), budget) for j in range(4)
+    ] == list(target)
+    errors = []
+    for q in (1, 2, 3, 4):
+        total = Q(0)
+        for seq in product(range(3), repeat=q):
+            prob = Q(1)
+            for r in seq:
+                prob *= Q(mass[r], budget)
+            estimate = [Q(sum(pop[r][j] for r in seq), q) for j in range(4)]
+            total += prob * sum((x - y) ** 2 for x, y in zip(estimate, target, strict=True))
+        assert total <= Q(budget**2, q)
+        errors.append(total * q)
+    assert errors == [Q(5)] * 4
+    return checks, errors[0]
+
+
+def block_controls():
+    checks = 0
+    for n in range(2, 40):
+        for t in range(2, min(n, 8) + 1):
+            lower = Q(comb(n, t), comb(t, 2) * comb(n - 2, t - 2))
+            assert lower == Q(comb(n, 2), comb(t, 2) ** 2) >= Q(n * n, t**4)
+            checks += 1
+    for k, Q0, w in product(range(1, 5), (8, 13, 32), (10, 20, 30)):
+        for t in range(2, 6):
+            denom = Q0 ** (k * t * (t - 1))
+            L = 16 * t**4 * denom * (k + 1) * w
+            assert L * L == 16 * (k + 1) * w * L * denom * t**4
+    # Seven triples on seven labels. No bit (a,coordinate of c) is reused.
+    used = set()
+    for a in range(7):
+        labels = tuple((a + j) % 7 for j in (0, 1, 3))
+        bits = {(i, 2 * j + h) for i in labels for j in labels if i != j for h in (0, 1)}
+        assert not used & bits
+        used |= bits
+    assert len(used) == 84
+    # Concrete grouping and exact recovery from a shared sum and coordinate rows.
+    groups = 0
+    for masks in product(range(1, 16), repeat=3):
+        A = [
+            tuple((i + 1) * (-1) ** j if m & (1 << j) else 0 for j in range(4))
+            for i, m in enumerate(masks)
+        ]
+        if any(masks[i] & masks[j] for i, j in combinations(range(3), 2)):
+            continue
+        y = tuple(map(sum, trans(A)))
+        assert dot(y, y) == sum(dot(a, a) for a in A)
+        for i, m in enumerate(masks):
+            allowed = set(j for j in range(4) if not (m & (1 << j)))
+            restored = list(y)
+            for j in allowed:
+                restored[j] -= y[j]
+            assert tuple(restored) == A[i]
+        assert gram(A) != gram([y])
+        groups += 1
+    # Maximal collection forces a loss of at least one coordinate in other blocks.
+    for masks in product(range(1, 8), repeat=4):
+        taken = set()
+        common = 0
+        for block, m in zip((0, 0, 1, 2), masks, strict=True):
+            if block not in taken and not m & common:
+                taken.add(block)
+                common |= m
+        for block, m in zip((0, 0, 1, 2), masks, strict=True):
+            assert block in taken or (m & ~common).bit_count() < m.bit_count()
+    assert groups == 60
+    return checks, groups, 7**4
+
+
+def negative_controls():
+    # Two distinct binary cliques collide when multiplicities are allowed.
+    left = [(1, 1, 0), (1, 0, 1), (0, 1, 1)]
+    right = [(1, 1, 1), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    assert gram(left) == gram(right) == [[2, 1, 1], [1, 2, 1], [1, 1, 2]]
+    # Two disjoint column groups can occupy common rows, with signed cancellation.
+    a = [(1, 1), (1, -1)]
+    assert gram(a) == scale(eye(2), 2)
+    assert gram(a) == gram([(1, 0), (1, 0), (0, 1), (0, 1)])
+    # Many distinct orthogonal columns can share the same rows.
+    cells = 0
+    for q in range(1, 7):
+        n = 2**q
+        walsh = [tuple((-1) ** ((i & j).bit_count()) for j in range(n)) for i in range(n)]
+        assert gram(walsh) == scale(eye(n), n)
+        cells += n * n
+    # Arbitrarily separated scales. For odd a choose b=(a^2-1)/2.
+    # Then a^2+b^2=(b+1)^2.
+    # Here each scalar layer has length one, and their sum still has length one.
+    for h in range(1, 65):
+        a = 2**h + 1
+        b = (a * a - 1) // 2
+        assert a * a + b * b == (b + 1) ** 2
+        assert b * 2 >= (2**h) * a
+    # Two columns, independent layers, arbitrarily large ratio and zero mixed term.
+    for h in range(1, 65):
+        v = 2**h
+        assert gram([(1, v), (1, -v)]) == [[2, 0], [0, 2 * v * v]]
+    for n in range(1, 9):
+        t = 32 * n
+        assert t > 4
+        for mask in range(1, 1 << n):
+            occupied = sum(bool(mask & (1 << i)) for i in range(n) for _ in range(t))
+            assert occupied == t * mask.bit_count()
+            assert occupied + t * (n - mask.bit_count()) == t * n
+    return cells
+
+
+def check_method_limits():
+    expected = {
+        "DUAL-UNITS": 1024,
+        "DUAL-CHARACTERS": (4095, 512),
+        "DUAL-SCHUR": 2401,
+        "DUAL-SCALES": 18,
+        "TRACE-ALLOCATIONS": 189,
+        "TRACE-SPHERES": (((18, 521, 31808), (61, 5640, 472760), (116, 4350, 525952)), 4),
+        "ROW-ORBITS": (10, 312),
+        "DYADIC": (12905, Q(5)),
+        "BLOCKS": (245, 60, 2401),
+        "COLLISIONS": 5460,
+    }
+    reports = (
+        ("DUAL-UNITS", shear_control(), "signed units, threshold 2"),
+        ("DUAL-CHARACTERS", characters(), "cyclic groups and dyadic matrices"),
+        ("DUAL-SCHUR", extension(), "dual evaluations, Schur identity"),
+        ("DUAL-SCALES", upper_parameters(), "endpoint dimensions, H/t=1792"),
+        ("TRACE-ALLOCATIONS", trace_parameters(), "trace partitions, B=4096 and A=16777216"),
+        ("TRACE-SPHERES", factor_spheres(), "(rows, all Grams, last sphere), small-height wins"),
+        ("ROW-ORBITS", orbit_controls(), "dimensions, disjoint orbit pairs"),
+        ("DYADIC", round_controls(), "dyadic weights, sample variance times sample size"),
+        ("BLOCKS", block_controls(), "packings, shared sums, maximal collections"),
+        ("COLLISIONS", negative_controls(), "Walsh entries, plus 128 separated-scale tests"),
+    )
+    assert len(reports) == len(expected)
+    assert {tag: value for tag, value, _ in reports} == expected
+    return [(tag, f"{value} {title}") for tag, value, title in reports]
+
+
+def check_new_results():
+    bilinear()
+    small_witnesses()
+    assert e8_check() == 135
+    assert eight_checks() == (7, 8, 25, 26, 300)
+    assert triple_span() == 80
+    assert fourteen_row_control() == (1093, 38, 1028, 158619)
+    assert binary_checks() == (ORBITS, MOVES)
+    results = [
+        ("BLOCK-SHEAR", "unsheared identity, 29 and 2197 skew tests, 360 generator checks"),
+        ("SMALL-GRAM", "lengths 11, 11, 13 and three nonrepresentable controls"),
+        ("GENUS", "135 nonzero singular classes in one orbit"),
+        ("BINARY", "377 records, 20 classes reduced to 11 then 8"),
+        ("LIFT-3", "80 perpendicular spans, 240 fifth-row tests"),
+        ("CONTROL-14", "1093 relations, 38 reflections, 1028 lifts, 158619 pairs"),
+        ("PROJECTION-8", "dependencies 7 or 8, distinct counts 25 or 26, 300 pairs"),
+    ]
+    return results + ternary() + check_method_limits()
+
+
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--mutate", action="store_true",
@@ -2812,6 +4052,8 @@ def main():
     assert all(isinstance(line, str) and line for line in results)
     lines = list(zip(CASES, results, strict=True)) + check_extensions(args)
     assert len({case for case, _ in lines}) == len(lines) == 59
+    lines.extend(check_new_results())
+    assert len({case for case, _ in lines}) == len(lines) == 84
     for name, line in lines:
         print(name, line)
 

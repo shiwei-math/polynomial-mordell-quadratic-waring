@@ -49,37 +49,40 @@
 \address{Nanjing Tech University, Nanjing 211816, China}
 \email{zabc@njtech.edu.cn}
 \thanks{ORCID \href{https://orcid.org/0009-0001-2523-700X}{0009-0001-2523-700X}}
-\date{December 19, 2026}
+\date{December 20, 2026}
 \subjclass[2020]{11E25, 11E12, 11R80, 11H06}
 \keywords{Quadratic Waring problem, integral lattice, primitive embedding,
-  Hermitian form, Pythagoras number, sums of powers}
+  integral bilinear form, Hermitian form, Pythagoras number, sums of powers}
 
 \begin{abstract}
-Let \(g_{\Z}(d)\) be the greatest length of a sum of squares of
-integral linear forms in \(d\) variables, where length means the
-least number of summands. We prove
+Let \(g_{\Z}(d)\) be the greatest minimal length of a sum of squares
+of integral linear forms in \(d\) variables. For integral bilinear
+forms in groups of \(r\) and \(e\) variables we prove that the
+corresponding number is exactly \(g_{\Z}(re)\). A unimodular shear
+forces uniqueness of the integral positive semidefinite Gram on
+restriction to products. For any fixed \(r\), the same number is
+the maximum over totally real orders of degree \(e\) in \(r\) free
+variables. In each degree \(e\ge2\) infinitely many cyclic fields
+attain it in their maximal orders.
+
+We prove \(11\le g_{\Z}(7)\le14\) and \(13\le g_{\Z}(8)\le32\).
+The first upper bound combines a finite search with descent at
+three. The second uses binary projections alone. In general,
 \[
  \frac{d^2}{12845056(\log_2 d)^2}<g_{\Z}(d)
        \le 4096d^2\ceil{\log_2(2d)}
 \]
-for \(d\ge4^{1024}\), with the upper bound valid for all \(d\ge1\).
-Thus the growth exponent is two. We recover families of subsets
-from pair incidences and count all signed integral factors with
-the prescribed trace. In each degree \(e\ge2\) the maximum
-Pythagoras number of a totally real order is \(g_{\Z}(e)\).
-Infinitely many cyclic fields attain it in their maximal orders. A specialization
-of bilinear forms gives the corresponding extremum in each fixed
-number of variables. We also obtain primitive embeddings in
-\(\Z^{20d}\) at squared minimum \(Cd^{3+2/15}\) and at multiplier \(Cd^{2+2/15}\). For fixed \(d\ge2\) and even
-\(m\ge4\), the greatest length of a sum of integral linear
-\(m\)-th powers at height at most \(H\) has order \(\log(2H)\).
+for \(d\ge4^{1024}\), with the upper bound valid for every \(d\ge1\).
+Lean 4.34.1 checks these two growth estimates and the resulting
+exponent two. We determine the limits of counting at fixed trace
+and of embedding by projected dual minima. Quadratic order of
+growth remains open.
 
-Lean 4.34.1 checks both Waring bounds and the growth exponent,
-including the signed count and the recovery of subsets. It also
-checks the lower bound for the Conway--Sloane function \(\phi\)
-and the earlier \(20d\) embedding at quartic minimum. The extremal
-results and improved embedding thresholds have proofs in the text
-with separate exact finite checks.
+We also obtain primitive embeddings in \(\Z^{20d}\) at squared
+minimum \(Cd^{3+2/15}\) and at multiplier \(Cd^{2+2/15}\).
+For fixed \(d\ge2\) and even \(m\ge4\), the greatest length of a sum
+of integral linear \(m\)-th powers at height at most \(H\) has order
+\(\log(2H)\).
 \end{abstract}
 \maketitle
 
@@ -120,7 +123,12 @@ question of Hans \cite{MO}. The bound there must work independently
 of the initial number of rows. The ratio between our upper and lower
 bounds is \(O((\log d)^3)\). Closing this gap remains open here.
 In particular these estimates leave \(g_{\Z}(d)=\Theta(d^2)\)
-undecided.
+undecided. Theorem~\ref{thm:ceilings} identifies two limits of
+the methods used to prove the bounds. Even counting competitors
+up to row signs and permutations at a given trace cannot improve
+the order of the lower estimate. On the upper side, an embedding
+criterion based on projected dual minima alone requires a logarithmic
+factor if it is to apply to arbitrary integral lattices.
 
 The restriction to forms already representable by squares is essential.
 The classical question associated with Mordell \cite{Mordell} asks
@@ -189,19 +197,30 @@ basis \(\beta\), compress the resulting bilinear polynomial, and
 evaluate at \(Y=\beta\). With one \(X\)-variable one simply removes
 its square. The bounds imply that the integer maxima exist.
 
-The difficulty in attaining the first bound in \eqref{eq:bridge}
-is that evaluation at
-\(\beta\) introduces quadratic relations. In Section~\ref{sec:extreme}
-we bound the coefficients of every competing decomposition uniformly
-and vary the basis to exclude each of the resulting finitely many
-relations.
+Two kinds of relations could reduce length. Product coordinates
+already satisfy the equations of the Segre variety. Evaluation
+at \(\beta\) introduces further quadratic relations.
+Section~\ref{sec:extreme} treats the first loss by changing the
+integral basis of a Gram before restriction. For the second, we
+bound the coefficients of every competing decomposition uniformly
+and vary the basis of the order to exclude each of the resulting
+finitely many relations.
 
-\begin{mainthm}[Extremal Pythagoras numbers]\label{thm:extreme}
+\begin{mainthm}[Integral bilinear length and extremal orders]\label{thm:extreme}
+For all \(r,e\ge1\),
+\begin{equation}\label{eq:bilinear}
+       \max_{[K:\Q]=e}g_{\OO_K}(r)=B(r,e)=g_{\Z}(re),
+\end{equation}
+where \(K\) ranges over totally real fields. In fact every integral
+positive semidefinite Gram of size \(re\) admits a unimodular
+congruence after which it is the unique integral positive semidefinite
+Gram of its restriction to \(X\otimes Y\).
+
 For every \(e\ge2\) there is a sequence of cyclic totally real fields
 \(K\) of degree \(e\) with pairwise coprime squarefree conductors such
 that, for every fixed \(r\ge1\), eventually
 \[
-               g_{\OO_K}(r)=B(r,e).
+               g_{\OO_K}(r)=B(r,e)=g_{\Z}(re).
 \]
 The same conclusion holds for \(g_{\Z+m\OO_K}(r)\) as \(m\to\infty\)
 in any fixed totally real field \(K\) of degree \(e\). Both statements
@@ -212,9 +231,9 @@ In particular, writing the maximum over totally real fields, we have
  P_{\max}(e):=\max_{[K:\Q]=e} P(\OO_K)=g_{\Z}(e),\qquad
  \lim_{e\to\infty}\frac{\log P_{\max}(e)}{\log e}=2.
 \end{equation}
-In every arity the maximum of \(g_R(r)\) is \(B(r,e)\), whether
+In every arity the maximum of \(g_R(r)\) is \(g_{\Z}(re)\), whether
 one ranges over all totally real orders of degree \(e\) or only over
-rings of integers of cyclic totally real fields. In particular,
+rings of integers of cyclic totally real fields. For \(e\ge2\),
 infinitely many such fields attain \(P_{\max}(e)\), with
 \(P_{\max}(5)=8\) and \(P_{\max}(6)=10\).
 \end{mainthm}
@@ -228,12 +247,12 @@ modules over maximal orders
 \cite[Theorem 1.4]{KrY}. Already \cite[Proposition 5.3]{KrY}
 gives \(g_{\OO_K}(2)\ge7\) for \(K=\Q(\sqrt n)\), \(n\ge17\)
 squarefree and \(n\equiv1\bmod4\). Thus \eqref{eq:bridge} and
-\(g_{\Z}(4)=7\) give \(B(2,2)=7\). In general, products satisfy
-relations such as
-\((X_1Y_0)(X_2Y_1)=(X_1Y_1)(X_2Y_0)\).
-Whether \(B(r,e)=g_{\Z}(re)\) in general remains open here.
-For the corresponding real problem on the Segre variety see
-\cite{BDZ}.
+\(g_{\Z}(4)=7\) give \(B(2,2)=7\). The general bilinear
+equality answers the question left after Theorem~2 in the preceding
+version \cite{ChenTwo}. For example \(B(2,3)=B(3,2)=10\).
+Blekherman, Dunbar and Zhou \cite{BDZ} study real sums of squares
+on the Segre variety. Our proof recovers a skew pairing from a
+congruence that uses the discreteness of integral Gram entries.
 
 Several low-degree equalities were known. The quadratic
 classification of Peters and earlier authors, collected in
@@ -268,17 +287,30 @@ admitting a classical universal ternary form are exactly
 \(\Q(\sqrt2),\Q(\sqrt3),\Q(\sqrt5)\).
 We make no claim on universal rank.
 
+\subsection{Seven and eight variables}
+Kim and Oh \cite[Theorems 4.1 and 4.2]{KO02} obtained the intervals
+\([11,24]\) and \([13,37]\) in 2002. Theorem~\ref{thm:small}
+improves the upper endpoints to \(14\) and \(32\), respectively.
+In seven variables the key is a set of four positions that stays
+fixed under changes of representation. In eight variables we use
+the restrictions imposed simultaneously by all binary projections
+along a line. These arguments are independent of the bilinear
+equality. By \eqref{eq:bilinear} each interval also bounds the
+degree maximum in any arity with the corresponding product \(re\).
+
 \subsection{Scope of verification}
 The Lean 4.34.1 development extends \cite{Chen} to check both bounds
 in Theorem~\ref{thm:waring} and the limit. It includes the positive
 definite examples with a binary factor containing an identity block.
 It also checks the Conway--Sloane bound \eqref{eq:phi} and the original
 embedding theorem, including \(20d\) coordinates at quartic squared
-minimum. Theorem~\ref{thm:extreme}, the sharper \(20d\) thresholds
-and the obstructions have analytic proofs.
-The companion program \texttt{verify\_certificates.py} checks finite
-instances by exact arithmetic. The formal verification section lists the
-checked statements.
+minimum. Theorems~\ref{thm:extreme}, \ref{thm:small}
+and~\ref{thm:ceilings}, the sharper \(20d\) thresholds and the
+obstructions lie outside this formalization. The companion program
+\texttt{verify\_certificates.py} checks finite instances by exact
+arithmetic. It also runs the exhaustive searches used in rank seven,
+including the C++17 program \texttt{ternary\_certificate.cpp}.
+The formal verification section lists the checked statements.
 
 \subsection{The primitive embedding criterion}
 A lattice is positive definite in its real span. We write
@@ -1223,11 +1255,70 @@ vector allows us to apply \eqref{eq:support} to the entire lattice.
 
 \section{Orders attaining the bilinear bound}\label{sec:extreme}
 
-The upper bound \eqref{eq:bridge} is a specialization at a basis.
-To reverse it, we choose bases along which any given quadratic
-relation eventually fails. There are always relations at each
-individual basis in degree \(e>1\). The point is to bound all
-competitors for a fixed polynomial before passing to the limit.
+\subsection{Uniqueness after a block shear}
+The Gram \(I_4\) has length four, but restriction to products gives
+\[
+ (X_0^2+X_1^2)(Y_0^2+Y_1^2)
+  =(X_0Y_0+X_1Y_1)^2+(X_0Y_1-X_1Y_0)^2 .
+\]
+This polynomial has length two, as setting \(X=(1,0)\) rules out
+one square. Even the same change of \(Y\)-coordinates on both blocks
+preserves the identity. We use distinct changes on the blocks.
+
+\begin{proof}[Proof of the bilinear part of Theorem~\ref{thm:extreme}]
+Let \(G\) be integral symmetric positive semidefinite of size \(re\).
+Write \(z=X\otimes Y\) as a column with consecutive blocks \(X_iY\)
+for \(0\le i<r\). Let \(N\) be the \(e\)-by-\(e\) shift with ones
+immediately above the diagonal. Set
+\[
+ M=\max_a G_{aa},\quad t=4M+1,\quad T_i=I_e+itN,\quad
+ T=\operatorname{diag}(T_0,\ldots,T_{r-1}).
+\]
+Here \(i\) is the block index. The unitriangular matrices \(T_i\)
+have integral inverses. Suppose an integral positive semidefinite
+Gram \(D\) gives the same polynomial \(z\tp Dz=z\tp T\tp GTz\).
+Then \(K=T^{-\mathsf T}DT^{-1}\) is again integral and positive
+semidefinite. Comparing coefficients of \(X_i^2\) gives
+\(T_i\tp(K_{ii}-G_{ii})T_i=0\) by symmetry. Thus the diagonal
+blocks agree. Every entry of \(K\) and \(G\) has absolute value at
+most \(M\), by the two-coordinate principal minors. This includes
+singular Grams, and proves uniqueness at once if \(M=0\) or \(r=1\).
+
+For \(i<j\), put \(H=K_{ij}-G_{ij}\). The coefficient of \(X_i X_j\)
+gives
+\[
+                 T_i\tp H T_j+T_j\tp H\tp T_i=0 .
+\]
+Modulo \(t\) this says \(H+H\tp\equiv0\). Each \(|H_{ab}|\le2M\),
+so all entries of \(H+H\tp\) have magnitude at most \(4M<t\).
+Hence \(H\tp=-H\) over the integers, already enough when \(e=1\).
+Substitution cancels the constant and quadratic terms in \(t\),
+leaving
+\[
+                     (i-j)t(N\tp H-HN)=0.
+\]
+The last coordinate vector \(v\) is cyclic for \(N\). Since
+\(N\tp H=HN\), for \(0\le a,b<e\) we have
+\[
+ (N^av)\tp HN^bv=v\tp HN^{a+b}v=(N^bv)\tp HN^av .
+\]
+Thus the skew pairing is symmetric on a basis and vanishes.
+This proves \(K=G\) and \(D=T\tp GT\). The same shear works for
+all \(G\) with the given diagonal cap.
+
+For \(G=A\tp A\) consider the polynomial \(\norm{ATz}^2\).
+A competing bilinear decomposition with row matrix \(C\) provides
+such a \(D=C\tp C\). Therefore \(CT^{-1}\) is an integral factor
+of \(G\). Conversely right multiplication by \(T\) takes any factor
+of \(G\) to a decomposition, preserving the number of rows. Applying
+this to a Gram of maximal length proves \(B(r,e)\ge g_{\Z}(re)\).
+The reverse inequality is \eqref{eq:bridge}.
+\end{proof}
+
+It remains to preserve the bilinear length on specialization at a
+basis of an order. There are always quadratic relations at each
+individual basis in degree \(e>1\). We bound all competitors for
+a fixed polynomial before passing to the limit.
 
 \subsection{A criterion for preserving length}
 Fix \(e\) and take a sequence of totally real orders of degree \(e\)
@@ -1569,7 +1660,9 @@ from these limit equations.
 Lemma~\ref{lem:special} gives eventual equality on this one
 sequence for each fixed \(r\), with the maximum of the thresholds
 for any finite list. Together with the fixed-field argument and
-\eqref{eq:bridge} this proves the extremal assertions. Setting
+\eqref{eq:bridge} and the block shear, this proves
+\eqref{eq:bilinear} and the attainment statements. In degree one
+the only order is \(\Z\). Setting
 \(r=1\) and applying Theorem~\ref{thm:waring} proves \eqref{eq:max}.
 The two numerical values follow from the known integer lengths
 in ranks five and six.
@@ -2482,6 +2575,1132 @@ cannot cancel. Every competing polynomial has degree at most one
 and homogenization recovers a binary decomposition. Thus even
 degree at most \(m\) suffices for unbounded length in \(\Z[Y]\).
 
+\section{Seven and eight variables}\label{sec:small}
+
+\begin{mainthm}[Small ranks]\label{thm:small}
+For the representable class,
+\[
+             11\le g_{\Z}(7)\le14,\qquad 13\le g_{\Z}(8)\le32 .
+\]
+\end{mainthm}
+
+The exact values remain \textbf{open}. The possibilities left here
+are \(11,12,13,14\) and \(13,\ldots,32\), respectively. The lower
+endpoints are classical. We first record why they occur. Then we
+prove the upper bounds separately. Only the seven-variable argument
+requires an exhaustive search.
+
+\subsection{The lower endpoints and shortening}
+Put
+\[
+ A_2'=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
+ K_2=\begin{pmatrix}2&1\\1&3\end{pmatrix}.
+\]
+The examples \((A_2')^{\perp3}\perp[2]\) and
+\((A_2')^{\perp3}\perp K_2\) have lengths eleven and thirteen,
+by the block argument of Kim and Oh \cite[Theorem 3]{KO96}.
+Indeed for \(A_2'\) use rows \((1,0),(1,1),(0,1)\), and for \(K_2\)
+append another \((0,1)\). Two columns of squared norm two and pairing
+one occupy exactly three coordinates. On these coordinates every
+integral vector orthogonal to both is a multiple of a vector with
+three entries of absolute value one. Hence any further orthogonal
+column of squared norm two vanishes there. The three pairs require
+nine disjoint positions, and the last norm-two column requires two
+more. In the second example the norm-three column must meet this
+last pair of positions and hence vanishes on all earlier triples.
+After changing signs its entries on the pair sum to one. With
+squared norm at most three they cost exactly one. The remaining two
+units require two new positions.
+
+Every sublist of the rows of a shortest integral factor is shortest
+for its own Gram, by substitution. We will shorten some sublist by
+representing a residual. Its integrality and positive semidefiniteness
+will suffice under the following tests.
+
+\subsection{A ten-square criterion}
+For an integral symmetric matrix \(G\) on seven generators put
+\(B=G\bmod2\), \(r=\rank B\) over \(\F_2\), and set
+\[
+ q(x)=\widetilde x\tp G\widetilde x\bmod4,\qquad
+ S(q)=\sum_{x\in\F_2^7}\mathrm i^{q(x)},\qquad \mathrm i^2=-1 .
+\]
+The value is independent of the integral lift of \(x\), and
+\(q(x+y)-q(x)-q(y)=2x\tp By\bmod4\).
+
+\begin{lemma}\label{lem:ten}
+Every integral positive semidefinite \(G\) on seven generators
+has an integral factor with at most ten rows if
+\begin{equation}\label{eq:ten}
+                 r\le4\qquad\text{or}\qquad \Im S(q)=16 .
+\end{equation}
+On eight generators, binary Gram rank at most three suffices for
+eleven rows.
+\end{lemma}
+
+\begin{proof}
+The integral kernel is saturated, so in a unimodular basis a
+singular Gram splits into a positive definite part and a zero
+block. Replace the latter by \(4I\), apply the positive definite
+result and restrict back. The tests are unchanged since the basis
+change permutes binary inputs and the added form vanishes modulo
+four. In both ranks the rank criterion is \cite[Lemma 2.3]{KO02},
+since reduction modulo two retains exactly the unimodular component
+of a dyadic Jordan decomposition. We give the seven-variable
+argument including the norm refinement.
+
+By \cite[Theorem 2.1]{KO97}, a positive definite integral lattice
+of rank seven embeds in a member of the genus of \(I_{10}\).
+The two classes are \(I_{10}\) and \(E_8\perp I_2\)
+\cite[proof of Lemma 2.3]{KO02}. Consider the second case. Write
+\(a,b\in\F_2^7\) for the two unit-coordinate functionals, with
+\(a(x)=a\tp x\) and similarly for \(b\). Then
+\(d=a+b=\operatorname{diag} B\) belongs to \(P=\operatorname{im} B\),
+since \(d(x)=x\tp Bx\) annihilates \(\ker B\). The projection
+to \(E_8\) has binary pairing and norm modulo four
+\[
+ H=B+aa\tp+bb\tp,\qquad h(x)=q(x)-a(x)-b(x)\pmod4 ,
+\]
+using values in \(\{0,1\}\) for the two evaluations. The alternating
+form \(H\) has image in \(P+\la a\ra\). Its rank is even, hence at
+most four for \(r\le4\).
+
+Suppose now \(r\ge5\) and \(\Im S(q)=16\). Translation by any
+vector of \(\ker B\) multiplies \(S(q)\) by its phase, so \(q\)
+vanishes there. Summing over differences gives
+\[
+ |S(q)|^2=\sum_u\mathrm i^{q(u)}\sum_x(-1)^{x\tp Bu}=2^{14-r}.
+\]
+Thus \(r=5\) or \(6\). We need only treat \(\rank H=6\) further.
+Splitting according to the parity \(d(x)\) gives
+\[
+ S(h)=\Im S(q)+\Rea\sum_x(-1)^{a(x)}\mathrm i^{q(x)}.
+\]
+Indeed for odd \(q(x)\) one subtracts one, and for even \(q(x)\)
+one subtracts \(2a(x)\). If \(a\notin P\), a translation on the
+radical cancels the twisted sum. Otherwise \(\operatorname{im}H
+\subseteq P\), so \(r=6\) and \(S(q)=16\mathrm i\). Choose
+\(Bu=a,\ Bc=d\). The nonsingular quotient of \(B\) is nonalternating
+since some \(q(x)\) is odd. It has an orthonormal basis over \(\F_2\).
+Indeed one splits off unit lines and replaces a unit \(v\) orthogonal
+to a symplectic pair \(x,y\) by the three orthonormal vectors
+\(v+x,v+y,v+x+y\) in their joint span. In this basis the characteristic
+class of \(c\) has six ones, so \(c\notin\ker B\) and \(d(c)=0\).
+If \(q(u)\) were odd, then \(a(c)=d(u)=1=b(c)\), giving \(Hc=0\).
+As \(\ker B\subseteq\ker H\) this contradicts \(\rank H=6\).
+Thus \(q(u)\) is even and the twisted sum
+\(\mathrm i^{-q(u)}S(q)\) is purely imaginary. In all rank-six
+cases under consideration \(S(h)=16\).
+
+Let \(W\) be the image of the projection in \(E_8/2E_8\), with
+quadratic form \(Q(v)=(v,v)/2\bmod2\) and nonsingular ambient
+polar pairing. The pairing restricted to \(W\) has rank \(\rank H\).
+The sign sum of \(Q\) on \(W\), multiplied by the size of a fiber,
+is \(S(h)\). We claim \(W^\perp\) contains a nonzero zero of \(Q\).
+\begin{itemize}
+\item If \(\rank H\le4\), then \(2\dim W-8\le4\).
+For \(\dim W=6\), the plane \(W^\perp\) lies in \(W\), so \(Q\)
+is linear on that plane. In smaller dimensions restrict to any
+three-space in \(W^\perp\). The values of a quadratic sum to zero
+modulo two on a three-space, ruling out seven ones.
+\item If \(\rank H=6\), then \(S(h)=16\) forces \(Q\) to vanish
+on the radical of \(W\), by translation. This suffices if
+\(\dim W=7\). If \(\dim W=6\), then \(W\) is nonsingular with
+positive sign sum. The ambient sign sum is \(16\), as checked
+below. Multiplicativity gives positive sign sum on the complementary
+plane, so it too contains a nonzero zero.
+\end{itemize}
+
+Here are details of the small ambient computation. Write
+\[
+ D_8=\{z\in\Z^8:\textstyle\sum z_i\equiv0\bmod2\},\qquad
+ E_8=D_8\cup(\tfrac12\mathbf1+D_8).
+\]
+This even lattice has covolume one. A basis of roots consists of
+\(\mathbf1/2\), the six successive differences on coordinates
+\(2,\ldots,8\), and \(e_7+e_8\). The last seven generate \(D_7\)
+of covolume two in their span, and the first root has first
+coordinate \(1/2\). For basis \(b_1,\ldots,b_8\) enumerate
+\(x=\sum_j\epsilon_j b_j\) for binary \(\epsilon_j\).
+There are \(136\) with \(\norm{2x}^2\equiv0\bmod16\), giving
+sign sum \(2\cdot136-256=16\). Starting at \(2e_1\bmod 2E_8\),
+close under toggling bit \(j\) by \((x,b_j)\bmod2\). This is the
+action of the integral reflection \(x\mapsto x-(x,b_j)b_j\).
+The routine \texttt{e8\_check} uses doubled roots, identifies the
+start by \(2x-4e_1\in4E_8\) and reaches all \(135\) nonzero singular
+classes. Hence an isometry puts our perpendicular class at \(2e_1\).
+Even pairing with \(2e_1\) rules out the half-integral coset, so the
+projected lattice lies in \(D_8\subset I_8\). Together with the unit
+coordinates this gives the required ten rows.
+\end{proof}
+
+\subsection{A least determinant and the binary catalogue}
+Suppose a shortest factor on seven generators has at least fifteen
+rows. Select fifteen of them. If necessary, replace the columns by
+a basis of their integral span and extend this to seven rationally
+independent integral columns in \(\Z^{15}\). A shorter factor for
+the extension would shorten the original selection by restricting
+and pulling back through integral coordinates. Thus there is a
+positive definite seven-variable Gram of length fifteen. Choose one
+of least determinant.
+
+\emph{Every} fifteen-row realization \(A\) of this Gram has column
+rank seven modulo two and modulo three. Indeed, for a dependence
+modulo \(p\) normalize a nonzero coefficient to one and lift that
+coefficient as one. Replacing its column by the lifted combination
+is unimodular. Divide this column by \(p\). The new integral factor
+still has length fifteen, since any shortening pulls back, while
+the determinant of its Gram decreases by a factor \(p^2\).
+The same minimality persists under unimodular changes of variables.
+
+Write \(v_i\) for the binary row values. For any sublist, \(q(x)\)
+is the weight of the evaluation word \((v_i\tp x)_i\) modulo four.
+If an odd word occurs, precisely \(64\) of the \(128\) words, counted
+with their inputs, are odd. Thus \(\Im S(q)=16\) is equivalent to
+exactly \(24\) words of weight three modulo four. Every sublist of
+size at least eleven must fail both tests in \eqref{eq:ten}.
+
+We describe the exhaustive binary calculation. Code a binary vector
+by the integer whose bit \(j\) is its coordinate \(j\), starting at
+zero. Initially store the seven unit rows. A spanning child with
+more than seven rows and avoiding all shortenings has a spanning
+parent of the same kind. Choose the removed row by the following
+invariant rule.
+\begin{enumerate}
+\item Prefer a zero, otherwise a row of highest multiplicity.
+Exclude coloops, namely positions whose deletion destroys spanning.
+Such a position supports a word of weight one and conversely.
+Repeated values are always deletable, and a noncoloop exists.
+\item Among remaining ties maximize lexicographically the counts,
+at weights \(2,\ldots,8\), of evaluation words having a one at the
+position. Allow all final ties.
+\end{enumerate}
+The rule commutes with row permutations and binary basis changes.
+Hence reversing it at a stored representative reaches an equivalent
+copy of each possible child. For each admissible appended row test
+every sublist containing it, deleting zero through \(n-11\) old
+positions at total size \(n\ge11\). All other sublists passed in
+the parent. The code stores the binary Gram by adding packed outer
+products modulo two. For the weight masks, appending \(v\) sends
+the functionals with \(v\tp x=1\) from weight \(j\) to \(j+1\),
+leaving all other weights fixed. The two low bits suffice for the
+norm test. Binary elimination gives the rank.
+
+Normalize by taking an ordered row basis greedily, sending it to the
+unit basis and sorting the remaining codes. Ties here may leave
+duplicate isomorphism types but cannot identify inequivalent lists.
+The routine \texttt{binary\_census} gives
+\[
+\begin{array}{c|rrrrrrrrr}
+ n&8&9&10&11&12&13&14&15&16\\ \hline
+ \text{tried}&128&331&1890&7482&26729&51216&73536&22440&1054\\
+ \text{stored}&8&66&352&1515&4752&8794&3695&377&0
+\end{array}
+\]
+For the \(377\) records at fifteen, \texttt{binary\_checks} tests
+isomorphism by extending the images of a row basis one vector
+at a time. At each step compare multiplicities and word incidences
+on every newly spanned point, including absence. The histograms
+only prune this full test. There are twenty classes, numbered
+\(0,\ldots,19\) in \texttt{BINARY\_TYPES}, with counts
+\[
+ (12,36,6,18,54,4,2,2,54,108,36,1,2,1,6,1,1,24,1,8).
+\]
+
+For a quadruple summing to zero modulo two, let \(u\) have arbitrary
+signs on those positions and zeros elsewhere. The reflection
+\(I-uu\tp/2\) takes \(A\) to another integral factor. With positive
+signs its four binary rows acquire a common translate \(z\), the
+reduction modulo two of half the integral row sum. Flipping signs
+allows precisely the translates \(z+v\) with \(v\) in the span of
+the four rows. A binary change of basis lifts integrally by elementary
+operations.
+
+Reserve the eight classes in the table below for the ternary test.
+A further class reduces to these if there is a quadruple for which
+\emph{every} possible \(z\) admits \emph{some} sign choice leading
+outside the catalogue or to a class already reduced or reserved.
+An outside image would contradict the necessary tests. Enumerating
+all quadruples and all \(128\) translations adds first
+\(\{7,11,12,13,15,16,17,18,19\}\), then \(\{9,10,14\}\).
+Thus the number still to handle drops from twenty to eleven to
+eight. This is a reduction of the existence problem. It need not
+exclude a binary pattern in isolation.
+
+\subsection{Extraction from ternary relations}
+For \(0\ne t\in\ker_{\F_3} A\tp\), take the representative
+with entries \(0,\pm1\). On any subset of its support replace the
+chosen entries by \(-2\) times themselves to form \(u\). Keep
+\(\norm u^2=k+3f\le9\), where \(k\) is the support size and \(f\)
+the number of changes. Then \(u\tp A/3\) is integral. Its binary
+value is the sum of the rows at unchanged support positions, since
+three is odd.
+
+For two lifts \(u,v\), allowing repetitions and overlap, require
+\begin{equation}\label{eq:contraction}
+         (u\tp v)^2\le(9-\norm u^2)(9-\norm v^2).
+\end{equation}
+Together with the two norm bounds this is exactly the condition
+that the matrix with rows \(u\tp/3,v\tp/3\) have operator norm at
+most one, by the two-by-two positive semidefinite test. We may
+append up to two distinct coordinate rows outside the union of the
+supports. These are orthonormal and orthogonal to the first two.
+For the resulting matrix \(P\) the residual
+\[
+        A\tp(I-P\tp P)A=A\tp A-(PA)\tp(PA)
+\]
+is positive semidefinite and integral. An integral factor for the
+residual is not assumed. If \eqref{eq:ten} holds, Lemma~\ref{lem:ten}
+supplies one, for a total of at most \(10+4=14\) rows. The residual
+pairing and norm are computed simply by subtraction. Also, when
+\(k=6\) the reflection \(I-tt\tp/3\) is integral on \(A\).
+It adds the binary support sum at all six positions. Test
+\eqref{eq:ten} after removing up to four arbitrary rows of that
+new factor.
+
+\begin{lemma}\label{lem:fixed}
+For each ordered binary list below, any ternary row array of column
+rank seven surviving these tests has rank at most one on the four
+specified positions \(U\). Some fifth position outside \(U\) keeps
+the rank at most one. Only the fifth position may vary. Positions
+are numbered from zero, and the first seven rows are always
+\(1,2,4,8,16,32,64\).
+\[
+\begin{array}{c|l|l|r|r}
+ \text{class}&\text{remaining binary codes}&U&\text{nodes}&\text{trials}\\ \hline
+ 0&0,0,0,0,57,92,110,115&7,8,9,10&54676&19181356\\
+ 1&0,0,29,46,79,118,118,118&7,8,12,13&23452&7098749\\
+ 2&0,0,51,85,105,126,126,126&7,8,12,13&5523&1471170\\
+ 3&0,15,15,15,60,86,106,127&7,8,9,10&12091&3559954\\
+ 4&0,15,55,55,55,91,108,113&7,9,10,11&11323&3137497\\
+ 5&0,30,57,75,94,114,114,114&7,8,9,10&1442&374462\\
+ 6&0,51,60,60,60,86,106,115&7,8,9,10&5044&1429386\\
+ 8&15,55,55,55,55,91,108,113&8,9,10,11&7979&2185516
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}[Exhaustive proof]
+The program \texttt{ternary\_certificate.cpp} receives the binary
+list, a traversal order and \(U\). To reproduce the order solve
+\(Bx=\operatorname{diag}B\) for the full binary Gram. In each
+case there are two solutions. Take first the rows on which at least
+one solution evaluates to one. Within each group sort by increasing
+multiplicity and then position. The order only affects running time
+and the traversal counts.
+
+For every pair of binary values for the two extracted rows,
+\texttt{setup} records the sets of zero, one or two additional
+coordinate deletions giving \eqref{eq:ten} after subtraction.
+A superset of a successful deletion may be omitted. A lookup
+succeeds only with a deletion disjoint from both supports. For
+each support of size at most five, first test pairs of lifts of
+the same relation, including identical lifts. The signs cancel in
+their dot product. This includes every feasible self-pair, since
+\eqref{eq:contraction} with \(v=u\) implies \(2\norm u^2\le9\).
+For size six apply the reflection test. Record which supports
+survive this preliminary step.
+
+Process the ternary rows successively. Keep the independent rows as
+a basis of the prefix span. A new independent row, when the rank is
+below seven, is its own pivot. Otherwise, or as a second choice, a
+dependent row is described by a relation with coefficient one on
+that row and arbitrary signed support on preceding pivots. These
+coordinates in the ternary span do not change the binary list.
+Row signs preserve the binary list, and the tests commute with row
+signs since they transform both lifts by the same coordinate signs.
+A pivot absent from all earlier dependent rows still has a free
+sign. Set each such pivot's first coefficient positive. Among the
+previously used pivots present, set the first coefficient positive
+using the new row sign, then adjust the newly used pivots.
+All remaining signs are tried.
+
+At prefix nullity \(a\) the table contains the whole kernel of
+\(3^a\) words, initially just zero. For a new pivot relation \(x\)
+the new words, up to sign, are \(x+y\) for every old word \(y\).
+Store both signs. This gives all \(3^{a+1}\) words, since the
+new relation has coefficient one at the new position and the old
+kernel has coefficient zero there. In the support and negative-sign
+masks, equal nonzero entries add to the opposite sign and opposite
+entries cancel. Reject a forbidden support. Otherwise try every lift of
+each new word against all previous lifts, including earlier ones
+in this extension. On a changed coordinate the multiplier is
+\(1-3f_i\) for a bit \(f_i\), so expanding
+\((1-3f_i)(1-3g_i)\) gives the dot product used by the program.
+Supports larger than nine admit no lift in the test. At most
+\((3^8-1)/2=3280\) words up to sign occur on a branch, each with
+at most \(\sum_{j\le(9-k)/3}\binom kj\le7\) lifts for \(1\le k\le9\).
+The array capacity is checked on insertion.
+
+Label each nonzero row projectively by its pivot coordinates with
+the first nonzero coordinate normalized to one, and zero separately.
+These labels test the conclusion directly. When the last row is
+dependent we may return early if the conclusion already holds.
+At nullity eight the remaining rows must all be independent to
+reach rank seven. Give them fresh pivot labels and assert the
+conclusion. Thus every branch either shortens or satisfies the
+claim. The table counts recursive nodes and dependent-row trials
+after the preliminary support test on the pivot relation. No count
+is a stopping rule. Across the eight cases there were \(121530\)
+nodes, \(38438090\) trials and no failing leaf.
+\end{proof}
+
+\subsection{From the fixed positions to a rational line}
+The next argument lifts the rank constraint through every power
+of three. Start with a shortest realization of one of the eight
+ordered lists at the least determinant and put \(D=A_U\).
+For a signed triple \(t\in\Z^4\) with \(t\tp D\equiv0\bmod3\),
+the reflection \(R_t=I-2tt\tp/3\) acts integrally on \(D\).
+It preserves the Gram of \(A\) by orthogonality and each binary
+row separately since the change in every entry is even. The determinant argument still applies
+to the whole realization, so Lemma~\ref{lem:fixed} gives rank at
+most one modulo three on \emph{the same four positions} after
+every such move.
+
+No row vanishes over \(\Z\), by minimality. If \(D\equiv0\bmod3\),
+let \(3^a\) be the highest common power dividing all its entries.
+A signed triple with \(t\tp(D/3^a)\not\equiv0\bmod3\) exists by
+varying one sign at a nonzero row of the reduction. Then \(R_tD\)
+has common valuation exactly \(a-1\). Repeating, we reach rank one
+modulo three.
+
+Choose a column \(c\) nonzero modulo three. At each point allow
+only triples perpendicular to the current \(\bar c\) modulo three
+and outside its line. For all \(80\) nonzero \(v\in\F_3^4\),
+\begin{equation}\label{eq:triples}
+ \operatorname{span}\{t\in v^\perp:|\operatorname{supp}t|=3,\
+                         t\notin\la v\ra\}=v^\perp .
+\end{equation}
+The routine \texttt{triple\_span} checks rank three by elimination
+on these subsets of the \(32\) signed triples. The rank-one
+condition makes each such move integral on all columns.
+Since \(c'\) differs from \(c\) by a multiple of \(t\),
+\(\bar c'\ne0\) and the rule continues to apply.
+
+Fix any other column \(y\). We prove by induction on \(k\) that
+one integer \(\alpha\) works throughout the orbit, in the sense that
+\(z=(y-\alpha c)/3^k\) is integral at every point. Start with
+\(k=0,\alpha=0\). On each allowed edge \(z'=R_t z\) is integral
+by the induction hypothesis at its endpoint. Thus \(t\tp z\equiv0
+\bmod3\) for \emph{every} allowed triple at its start.
+By \eqref{eq:triples}, \(\bar z=\beta\bar c\). Reducing modulo
+the line of \(t\) identifies both \(z,z'\) and \(c,c'\), with the
+latter class nonzero over \(\F_3\). Hence the digit \(\beta\)
+is identical at both ends and so throughout the orbit. Replacing
+\(\alpha\) by \(\alpha+3^k\beta\), using any integer lift of the
+digit, proves the next assertion. Every two-by-two minor of
+\((c,y)\) is divisible by all powers of three. The minors vanish,
+so \(D\) has rational rank one. The preliminary reflections were
+invertible over \(\Q\). We have proved this rank assertion for
+\emph{every} realization of the selected binary list.
+
+At a point with rank one modulo three, take the fifth position
+from Lemma~\ref{lem:fixed}. Its row and two of the four admit a
+signed sum zero modulo three. Indeed for a nonzero fifth value
+on the ternary line take two nonzero values if available, otherwise
+one nonzero and a zero. For a zero fifth value take two nonzero
+values with cancelling signs or two zeros. The program checks all
+\(80\cdot3\) choices of the four coefficients and the fifth.
+Reflect in this triple, now on the full array. The binary list
+is unchanged. Two unchanged nonzero integral rows in \(U\) pin
+the rational line, so the four rows after reflection are on the
+same line as before. Comparing one changed row before and after
+shows that the signed sum lies on the line and hence the fifth
+row does too.
+
+The five rows are integral multiples of a primitive vector.
+Lagrange's four-square theorem replaces the sum of their squared
+coefficients by at most four squares. This contradicts shortest
+length and proves \(g_{\Z}(7)\le14\).
+
+\subsection{Why this finite implication stops at fourteen}
+Delete position seven from class zero, obtaining fourteen rows.
+Use the following basis for a proposed ternary relation space, with
+each word encoded by its support and negative-sign masks in the
+new numbering starting at zero.
+\[
+\begin{gathered}
+ (15480,0),\ (7281,3168),\ (7282,3168),\ (7284,3168),\\
+ (6320,0),\ (6448,0),\ (6704,0).
+\end{gathered}
+\]
+These independent words specify the kernel of the transpose of a
+rank-seven array. The routine \texttt{fourteen\_row\_control}
+enumerates all \(1093\) words up to sign, \(38\) six-position
+reflections, \(1028\) lifts and \(158619\) contraction pairs,
+including repetitions. The original and reflected lists pass the
+deletion tests with budget three. No pair gives a shortening even
+with one further disjoint coordinate. Yet every four positions
+have ternary rank at least two. For a set \(J\) this rank is
+\(|J|-7+\rank C_{J^c}\), where \(C\) has the seven kernel words as
+rows and the subscript restricts its columns. Indeed the kernel
+supported on \(J\) has dimension \(7-\rank C_{J^c}\).
+The binary and ternary arrays lift simultaneously by the Chinese
+remainder theorem. This counterexample to the finite implication
+makes no assertion that any lift has length fourteen.
+
+\subsection{Eight variables by binary projection}\label{sec:eight}
+Write \(P(x)=xx\tp\) over \(\F_2\). We show that every list of
+\(33\) vectors in \(\F_2^8\), allowing zeros and repetitions, has
+a sublist of size at least twelve whose sum of outer products has
+rank at most three. By Lemma~\ref{lem:ten} its integral Gram in a
+factor then costs at most eleven rows. This suffices by substitution
+and uses no ternary search.
+
+\begin{lemma}\label{lem:dependencies}
+A nonempty set of at most ten distinct nonzero vectors satisfying
+\(\sum_x P(x)=0\) is either the seven nonzero points of a linear
+three-space or an affine three-flat missing zero.
+\end{lemma}
+
+\begin{proof}
+Write the \(m\) points as columns in coordinates of their span of
+dimension \(a\). The row space is self-orthogonal, so \(2a\le m\)
+and \(m\le2^a-1\). If \(2a=m\), the self-dual row space contains
+the all-ones word, since every row has even weight. Hence all points
+lie in an affine hyperplane missing zero. These facts exclude
+\(m\le6\) and force the stated configurations at seven and eight.
+For \(m=9,10\) with \(a=4\), take the complement in the fifteen
+nonzero points. For \(m=10,a=5\), take the complement in the affine
+four-flat. In each case this leaves a nonempty dependency of size
+at most six, impossible. Indeed on a full affine flat of dimension
+at least three every entry of \(P\) sums to zero by degree at most
+two, and the zero point never contributes.
+\end{proof}
+
+Suppose a list avoids the asserted sublist. Project along any
+nonzero direction to dimension seven. No sublist of size at least
+twelve can now have Gram rank at most one, since restoring the
+missing row and column of the Gram raises rank by at most two.
+Take a basis \(P(b_j)\), \(1\le j\le r\), from the projected
+outer products for their span \(W\subseteq\Sym_7(\F_2)\). Put
+\(c=28-r\). Let \(T\) be the support in this basis of the sum
+of all \(33-r\) remaining products and \(t=|T|\). Define
+\[
+ Y=\{v\in\F_2^7:P(v)\in W\},\qquad
+ F(v)=\text{support of \(P(v)\) in the chosen basis}\quad(v\in Y).
+\]
+All remaining positions together with the basis positions in
+\(T\triangle F(v)\) give Gram \(P(v)\). Thus
+\begin{equation}\label{eq:proj}
+          |T\triangle F(v)|\le11-(33-r)=6-c=:K .
+\end{equation}
+Testing zero gives \(r\ge22\) and \(t\le6\), so we can test a
+basis point outside \(T\). This gives \(t\le K-1=5-c\) and
+\(r\ge23\).
+
+We use that a nonzero Boolean polynomial function of degree
+at most \(j\le7\) on seven bits has weight at least \(2^{7-j}\).
+For a nonconstant function choose a nonzero first difference.
+Each input where the difference is one has exactly one extension
+contributing to the original weight. Induct on the dimension and
+degree, starting at constants. The set \(Y\) is cut out by \(c\)
+quadratics obtained by evaluating a basis of the annihilator of
+\(W\) on \(P(v)\). Extend each basis coordinate linearly from
+\(W\) and evaluate it on \(P(v)\). Multiplying by the indicator of
+\(Y\), the product of one plus each defining quadratic, gives
+degree at most \(2+2c\). The resulting function is one at its
+own basis point and zero at every other basis point and at zero.
+
+Call any point of \(Y\) other than zero and the basis points an
+extra point. It need not occur in the list. Together with the
+basis points indexed by \(F(v)\) it gives a dependency. Thus
+\(6\le w=|F(v)|\le K+t\), by Lemma~\ref{lem:dependencies} and
+\eqref{eq:proj}. When \(c=1,2\), the dependency has size at most
+ten, so \(w=6\) or \(7\). A given dependency in this description
+has precisely one extra point.
+
+\emph{Codimension zero.} All \(128\) points belong to \(Y\).
+Each coordinate shifted by the corresponding bit of \(T\) is
+still nonconstant, with weight at least \(32\). Summing
+\eqref{eq:proj} would give \(28\cdot32\le128\cdot6\).
+
+\emph{Codimension one.} Here \(r=27\), \(K=5\), \(t\le4\).
+The degree-four bound requires each basis point to occur in at
+least seven extra supports. Put \(j=|T\cap F(v)|\), so that
+\(w+t-2j\le5\). Call the basis points indexed by \(T\) fixed.
+
+If \(t=0\) no extra is possible. For \(t=1\) each dependency is
+linear with zero removed and contains the fixed point \(a\).
+For any extra \(v\), the point \(v+a\) is a basis point. Any
+dependency of this kind containing \(v+a\) also contains \(v\),
+so that basis point occurs just once. For \(t=2\) every dependency
+contains both fixed points \(a,b\). Choose an extra \(v\ne a+b\),
+possible since there are at least seven. In either the linear
+or affine case \(v+a+b\) is a nonzero basis point. Together with
+\(a,b\) it recovers \(v\) by addition in every such dependency,
+again contradicting seven occurrences.
+
+For \(t=3,4\) take a basis point \(p\) outside the span of the fixed
+points, possible since \(27>15\). At \(t=3\) a linear three-space
+through \(p\) must contain at least two fixed points, so there are
+at most three choices. An affine three-flat through \(p\) must
+contain all three fixed points, giving at most one choice. At
+\(t=4\) a linear three-space through \(p\) contains at least three
+fixed points. These must form the nonzero part of a plane since
+\(p\) lies outside their span. At most one such triple exists
+among four distinct points, as distinct planes share at most one
+nonzero point. Each affine three-flat through \(p\) contains at
+least three fixed points and is determined by \(p\) and a triple.
+In either case \(p\) occurs in at most five extra supports.
+
+\emph{Codimension two.} Here \(r=26\), \(K=4\), \(t\le3\).
+Degree at most six forces each basis point to occur in an extra
+support. Thus there are at least four extras, and \(w+t-2j\le4\)
+allows only
+\[
+                 (t,w,j)=(2,6,2),\ (3,6,3),\ (3,7,3).
+\]
+For \(t=2\), or three dependent fixed points, all dependencies
+are linear three-spaces minus zero through a fixed two-space.
+An affine flat missing zero cannot contain three points summing
+to zero. The three shared nonzero points must be basis points
+because distinct dependencies have distinct extras. The parts
+outside this plane are pairwise disjoint, each adding three basis
+points. This would give \(26=3+3e\) for an integer \(e\).
+
+For three independent fixed points there is at most one linear
+three-space, their span. The affine three-flats share the affine
+plane generated by the three points. There are at least two such
+flats. Distinct ones intersect exactly in that plane, whose four
+points must therefore be basis points. Each adds three other
+basis points. The optional linear three-space intersects each
+flat exactly in the common plane, since the flat misses zero
+and cannot equal the linear space. It adds two further basis
+points, the seventh nonzero point being its extra. Neither
+\(4+3e\) nor \(6+3e\) can be \(26\).
+
+We have excluded ranks \(26,27,28\) for every projection.
+Now \(K\le3\) and \(w\le2K-1\le5\) excludes extras altogether.
+The distinct nonzero projected points have independent outer
+products and are exactly the basis points. Removing one copy
+of each to form the complementary sum shows that
+\begin{equation}\label{eq:fibers}
+ \#\{\text{nonzero projected values of even positive multiplicity}\}
+                  =t\le r-23 .
+\end{equation}
+
+\subsection{Counting pairs before projection}
+Let \(s\) be the number of distinct nonzero original values and
+\(R\) the rank of their outer products. Choose a basis as before.
+Let \(T_0\) be the support of the sum of the \(33-R\) complementary
+products. Taking these positions and the basis rows in \(T_0\)
+gives zero Gram. There are at most eleven selected positions and
+\(R\ge23\) by projection, so add three unused basis rows. Rank
+remains at most three. Avoidance gives \(R\ge25\) and
+\(|T_0|\le R-25\).
+
+Adjoin zero to the \(s\) distinct values. Each unordered pair
+coalesces along exactly one of the \(255\) directions, and every
+fiber has size at most two. Subtracting the zero image, the mean
+number of distinct nonzero projected points is
+\[
+                    s-\binom{s+1}{2}/255\le25 .
+\]
+Since \(25\le R\le s\le33\), this forces \(s=25\) or \(26\).
+If an original nonzero value were outside the chosen basis list,
+realize its outer product using the complementary positions and
+the symmetric difference of \(T_0\) with its basis support. Add
+two unused basis rows, keeping rank at most three. As before, the
+symmetric difference has size at most \(R-24\), so the support
+has size at most \((R-25)+(R-24)\le3\), contradicting
+Lemma~\ref{lem:dependencies}. Hence \(R=s\). At most \(s-25\)
+nonzero values have even positive multiplicity.
+
+Among \(25\) odd-multiplicity values the \(300\) unordered pairs
+have only \(255\) possible differences. Two pairs with equal
+difference are disjoint. Project along that difference. They
+yield two distinct nonzero fibers of even multiplicity and the
+projected rank is at most \(s-2\le24\). This contradicts
+\eqref{eq:fibers}, which permits at most one. The sublist of
+at least twelve rows therefore exists, completing the proof of
+Theorem~\ref{thm:small}.
+
+\section{Limits of the growth arguments}\label{sec:ceilings}
+
+Two steps in Theorem~\ref{thm:waring} discard information. The
+embedding criterion uses no initial integral factor. The counting
+argument charges every competitor at a given trace, including
+different factors of the same Gram. We quantify both losses.
+Throughout this section \(\log=\log_2\).
+
+For a rank-\(d\) integral lattice use the squared dual pivots \(z_j\)
+of Theorem~\ref{thm:embed}. Let \(\tau_d\) be the infimum of
+\(T>0\) such that every such lattice admitting a projected shortest
+basis with \(\max_j z_j\le1/T\) embeds in some \(I_N\).
+For integer \(L\ge0\) write \(F_d(L)\) for the number of distinct
+representable Grams of trace \(L\) in \(d\) variables. Let \(S_N(L)\)
+count vectors in \(\Z^N\) of squared norm \(L\), and \(U_{d,h}(L)\)
+count the orbits of \(h\)-by-\(d\) arrays of that squared Frobenius
+norm under row permutations and independent row signs. Equivalently
+the latter count multisets of at most \(h\) nonzero rows up to sign.
+
+\begin{mainthm}[Method limits]\label{thm:ceilings}
+The following estimates hold as the dimension tends to infinity.
+\begin{enumerate}
+\item \(\tau_d=\Theta(d\log d)\). For every sufficiently large
+\(d\) there are nonrepresentable integral lattices with all
+\(z_j=(1+o(1))/t\) for \(t\asymp d\log d\), uniformly over
+all shortest choices. In a second family even an entire basis
+of the dual has squared norms \(O(1/(d\log\log d))\) before
+projection, with no integral representation.
+\item The largest row count \(h\) for which some trace \(L\)
+gives \(F_d(L)>S_{hd}(L)\) has order \(d^2/(\log d)^2\).
+The same order holds with \(U_{d,h}(L)\) in place of \(S_{hd}(L)\).
+\end{enumerate}
+\end{mainthm}
+
+The counterexamples in part~(1) are outside the representable
+class. Part~(2) compares cardinalities without proving surjectivity
+of the Gram map from short factors. Neither part decides the
+\textbf{open} question \(g_{\Z}(d)=\Theta(d^2)\).
+We also give a separate obstruction for a relaxation of the
+packing argument in Appendix~\ref{sec:packing}.
+
+\subsection{Two counting estimates}
+For \(D\) signed integer slots and absolute sum at most \(a>0\),
+the logarithm of the count is at most
+\begin{equation}\label{eq:both-counts}
+ \min\{a\log(6(1+D/a)),\,D\log(6(1+a/D))\}\le8\sqrt{Da}.
+\end{equation}
+Use the slack count in \eqref{eq:signed}, bounding
+\(\binom{D+\floor a}{D}\) from either side with at most
+\(\min(D,\floor a)\) sign bits. Both estimates increase with
+\(a\). For the last inequality put \(u=\max(a/D,D/a)\) and use
+\(\log(6(1+u))\le4+\log u\le8\sqrt u\), by
+\(\ln y\le y-1\) at \(y=\sqrt u\) and \(\ln2\ge1/2\).
+Zero budget gives one possibility. A squared norm budget implies
+the same absolute sum budget by integrality.
+
+We also need an ensemble of integral matrices. For \(n\) large,
+put \(D=n(n+1)/2\), \(a=\floor{\sqrt n}\) and
+\(P=tI+E\) with \(t\) a positive integer. Choose the upper
+triangle of the symmetric \(E\) independently and uniformly in
+\(\{-a,\ldots,a\}\). With probability at least \(1/2\),
+\begin{equation}\label{eq:round-matrices}
+                  (t-8n)I\preceq P\preceq(t+8n)I .
+\end{equation}
+Indeed the proof of \eqref{eq:volume} applies to \(E/a\), since
+the entries are centered and bounded by one. The two-sided tail
+at \(4\sqrt n\) for a unit quadratic evaluation is at most
+\(2\exp(-4n)\), and the \(1/4\)-net costs at most \(9^n\),
+doubling the norm bound. Thus at least
+\((2a+1)^D/2\ge n^{D/2}/2\) distinct matrices satisfy
+\eqref{eq:round-matrices}.
+
+\subsection{An extension forcing few active rows}
+Put \(k=\floor{\log n}\ge8192\), \(t=n\floor{k/256}\) and
+\(H=1792t\). The logarithm of the number of Grams of \(H\)-by-\(n\)
+integral arrays of trace at most \(2nt\) is at most
+\[
+       2nt\log(6(1+Hn/(2nt)))<26nt<Dk/2-1
+\]
+by \eqref{eq:both-counts} and \(t\le nk/256\).
+Every \(P\) in \eqref{eq:round-matrices} has trace at most \(2nt\).
+Choose one that no such array realizes. We will force any
+representation of an extension to use at most \(H\) rows on \(P\).
+
+Choose columns of \(W\) independently as integral representatives
+of uniform classes in \(\Z^n/P\Z^n\). We claim that \(A=P^{-1}W\)
+can satisfy
+\begin{equation}\label{eq:shear-cost}
+ \norm x^2+\operatorname{dist}(A\tp x,\Z^n)^2\ge n/256
+                       \quad(0\ne x\in\Z^n).
+\end{equation}
+Only \(0<\norm x^2<n/256\) needs checking. For such \(x\) the
+character \(w\mapsto x\tp P^{-1}w\bmod1\) is nontrivial since
+\(0<\norm{P^{-1}x}<1\). Its value is uniform on a cyclic subgroup
+of order \(m\ge2\). At least a third of the residues lie in
+\([1/4,3/4]\), by counting from \(\ceil{m/4}\) to \(\floor{3m/4}\)
+and checking \(2\le m\le5\) directly. For the number \(Z\) of hits
+among the \(n\) columns, \(\mathbb E 2^{-Z}\le(5/6)^n\).
+Failure forces \(Z<n/16\), costing at most \(2^{n/16}(5/6)^n\).
+There are fewer than \(2^{11n/256}\) candidate vectors by
+\eqref{eq:both-counts}. The union bound is below one since
+\(27/256<1/4\) and \(2(5/6)^4<1\).
+
+Round \(A\tp PA\) entrywise to a symmetric integral \(R\) and put
+\[
+ G=\begin{pmatrix}P&W\\W\tp&(t+10n)I+R\end{pmatrix},
+ \qquad S=(t+10n)I+R-A\tp PA .
+\]
+The rounding error has operator norm at most its Frobenius norm,
+which is at most \(n/2\). Thus \((t+9n)I\preceq S\preceq(t+11n)I\), and
+\(G\) is positive definite. An integral factor \([X\ Y]\) would
+give \(X\tp X=P\) and \((Y-XA)\tp(Y-XA)=S\).
+Summing over paired rows \((x\tp,y\tp)\) gives
+\[
+       \sum(\norm x^2+\norm{y-A\tp x}^2)=\tr(P+S)\le7nt .
+\]
+By \eqref{eq:shear-cost} at most \(7nt/(n/256)=1792t\) rows of
+\(X\) are nonzero, regardless of the number supported only on
+\(Y\). Deleting zero rows from \(X\) and padding to \(H\) contradicts
+the choice of \(P\).
+
+\subsection{Every projected shortest basis}
+The squared dual norm in integral coordinates is
+\[
+ x\tp P^{-1}x+(y-A\tp x)\tp S^{-1}(y-A\tp x).
+\]
+As long as earlier vectors lie in the tail \(x=0\), a projection
+with \(x\ne0\) costs at least \(1/(t+8n)\). Until that tail is
+exhausted, some tail coordinate projects nontrivially at cost at
+most \(1/(t+9n)\). Thus all shortest choices exhaust the tail
+first, leaving metric \(P^{-1}\) on the quotient. For rank \(2n+1\)
+adjoin an orthogonal primal line of squared length \(t+10n\) and
+include its dual in the tail. Restriction still forbids representation.
+
+In the tail and then in the quotient the respective coordinate
+metrics are between \(\alpha I\) and \(\beta I\), where
+\[
+          \alpha=1/(t+11n),\qquad\beta=1/(t-8n)<2\alpha
+\]
+since \(t\ge32n\). Projection off any subset of coordinate axes
+preserves these inequalities on the remaining coordinates, by
+minimizing over the deleted real coordinates. A nonzero integral
+vector other than a signed coordinate vector costs at least
+\(2\alpha\), while each coordinate costs at most \(\beta\).
+Inductively every shortest choice, including ties, is a coordinate
+in the current quotient. Thus all pivots are in
+\([\alpha,\beta]\subset(0,2/t]\). For \(d=2n,2n+1\) we have
+\(t/2\ge d\log d/4096\) since \(\floor{k/256}\ge k/512\) and
+\(\log d\le k+3\). The first line of \eqref{eq:table} gives the
+matching sufficient order for \(\tau_d\).
+
+In fact \(\max_j z_j=\max_{0\ne U\subseteq\Lambda}\mu(U^*)\)
+over sublattices. One direction is \eqref{eq:dual}. For the other
+take the first dual basis vector pairing nontrivially with \(U\).
+Earlier ones vanish on its span, so its restriction is a nonzero
+element of \(U^*\) of squared norm at most the pivot.
+Consequently testing all sublattices gives the same obstruction.
+
+There is still a conditional route to \(g_{\Z}(d)=O(d^2)\).
+If already representable rank-\(r\) lattices with all
+\(z_j\le1/(Cr)\) cost at most \(C'r^2\) rows, the induction of
+Section~\ref{sec:trace} gives \(\max(C,C')d^2\). A failing pivot
+lets us keep fewer than \(Cr\ell\) rows, and
+\(r\ell+(r-\ell)^2\le r^2\). Retention alone cannot suffice.
+For \(t\) stacked copies of \(I_r\), a restriction meeting \(a\)
+coordinate positions keeps \(ta\) rows and drops exactly \(a\)
+dimensions. Repeating to rank zero spends \(tr\), though four
+squares give a factor with at most \(4r\) rows.
+
+\subsection{A short basis before projection}
+We next find a nonrepresentable \(P\) satisfying
+\eqref{eq:round-matrices} at a different scale. Put
+\[
+ w=\floor{\log n},\quad J=\floor{\log w}\ge2^{17},\quad
+ t=n\floor{J/4096},\quad B=2t/n .
+\]
+The standard dual basis then has squared lengths at most
+\(1/(t-8n)\), with \(t\asymp n\log\log n\).
+On the event \eqref{eq:round-matrices}, every factor, after
+removing zeros, has positive integer row weights \(p=\norm a^2\)
+of total at most \(Bn^2\).
+
+For each \(s=2^j\), \(\ceil{J/2}\le j\le J-2\), put
+\(k=\floor{n2^{-4s}}\ge1\), \(\rho(p)=\max(0,\log(n/p))\)
+and
+\[
+                  R_s=\sum_{p>k}p(5+\rho(p)),
+\]
+summing over the rows of the factor. We show that with high
+probability no such factor has small \(R_s\) at even one scale.
+
+For the light rows \(p\le k\), sample a matrix \(aa\tp/p\)
+with probability \(p/(Bn^2)\) for each row, and zero with the
+remaining probability. Its Frobenius norm is at most one.
+Multiply the average of \(m=B^2n2^{2s}\) independent samples by
+\(Bn^2\). The expectation is the light Gram, and independence
+bounds the expected squared Frobenius error by
+\(B^2n^4/m=n^3 2^{-2s}\). Hence the light Gram lies within
+\(n^{3/2}2^{-s}\) of a member of a fixed list. A sample is
+specified by a vector of absolute sum at most \(k\), including
+zero. By \eqref{eq:both-counts} the logarithm of the list size
+is at most
+\[
+ mk\log(6(1+n/k))
+ \le B^2n^2(4s+4)2^{-2s}\le sn^2/128 .
+\]
+Use monotonicity to replace \(k\) by \(n2^{-4s}\), then
+\(B\le J\le s\) and \(2^{2s}\ge1024s^2\) for \(s\ge16\).
+
+The ordered heavy weights have at most \(2^{Bn^2}\) possibilities,
+counting all compositions of totals up to \(Bn^2\) with the empty
+list. At weight \(p\) the row choices number at most
+\([6(1+n/p)]^p\le2^{p(5+\rho(p))}\).
+Thus the logarithm of the number of heavy sums with
+\(R_s\le sn^2/8\) is at most \(Bn^2+sn^2/8\).
+
+For any center, the Frobenius ball of radius \(n^{3/2}2^{-s}\)
+contains at most \((32\sqrt n\,2^{-s})^D\) integral matrices
+of our ensemble, with \(D=n(n+1)/2\). Indeed subtract any one
+of them if the ball is nonempty. In the independent entries,
+differences have absolute sum at most \(2\sqrt D\,n^{3/2}2^{-s}\).
+The second estimate in \eqref{eq:both-counts} bounds the count by
+\((6(1+2\sqrt{2n}\,2^{-s}))^D\), and \(\sqrt n\,2^{-s}\ge1\).
+Dividing by the ensemble size, at least \((\sqrt n)^D\), the
+probability of lying within this error of any allowed sum is at most
+\[
+ 2^{Bn^2+sn^2/8+sn^2/128-(s-5)D}\le2^{-sn^2/8},
+\]
+since \(B\le J/2048\le s/128\) and \(s\ge16\).
+Summing over at most \(J\le n\) scales costs less than \(1/2\).
+Fix \(P\) satisfying \eqref{eq:round-matrices} outside this union.
+
+Any factor would have \(R_s>sn^2/8\) at every scale. But if
+\(s_0\) is the first scale at which a row is heavy, then
+\(p>n2^{-4s_0}\), so \(\rho(p)\le4s_0\).
+Its contribution to \(\sum_s R_s/s\) is at most
+\(2p(5+\rho(p))/s_0\le18p\) by the geometric series.
+There are at least \(J/3\) scales. Hence
+\[
+        Jn^2/24<\sum_s R_s/s\le18Bn^2\le18Jn^2/2048,
+\]
+a contradiction. This proves part~(1) of Theorem~\ref{thm:ceilings}.
+No sharp threshold for a full short dual basis is claimed.
+
+\subsection{The comparison at a fixed trace}\label{sec:trace-count}
+For \(w=\floor{\log d}\ge128\) put
+\[
+           H_0=\ceil{2^{24}d^2/w^2},\qquad N=H_0d .
+\]
+We first show \(F_d(L)\le S_N(L)\) for every \(L\).
+At zero both counts equal one. For \(1\le L\le4d^2\) put
+\[
+         \rho=\log(N/L),\qquad B=2^{12},\qquad b_0=BL/H_0 .
+\]
+Then \(\rho\ge3w/4\), \(b_0\le\min(d,L)\) and \(N\ge BL\),
+using \(2\log w\le w/4\). For each representable Gram take any
+factor and discard zero rows. Its heavy rows of squared norm
+\(p>b_0\) have total weight \(c\), and its light groups
+\(b_j/2<p\le b_j=b_0 2^{-j}\), \(j\ge0\), have respective total
+weights \(s_j\). Fix these totals.
+
+The heavy rows number at most \(\floor{H_0/B}\). After padding,
+\eqref{eq:both-counts} bounds the logarithm of their array count by
+\[
+         c\log(12N/(Bc))\le c(\rho-8)+2(L-c),
+\]
+using \(c\log(L/c)\le2(L-c)\) and interpreting zero totals by
+continuity. In light group \(j\) we have at most
+\(\floor{2s_j/b_j}\) rows. The same argument gives at most
+\[
+ s_j\log(6(1+2d/b_j))\le s_j\log(18d/b_j)\le s_j(\rho-7+j)
+\]
+for the logarithm of its array count. But the entrywise absolute
+sum of its Gram is at most
+\(\sum_a\norm a_1^2\le\sum_a p^2\le b_js_j\), with \(\norm a_1\)
+the absolute sum of the entries of row \(a\). Thus the logarithm
+of the Gram count is also at most \(8d\sqrt{b_js_j}\), by
+\eqref{eq:both-counts} in \(d^2\) slots. Use the smaller bound
+in each group. If the latter bound exceeds \(s_j(\rho-7)\), then
+\[
+     s_j<256d^2 b_j/w^2\le 2^{-4}2^{-j}L,
+\]
+since \(\rho-7\ge w/2\). Therefore the excess over
+\(\sum_j s_j(\rho-7)\) costs at most
+\(2^{-4}L\sum_{j\ge0}j2^{-j}=L/8\).
+
+Adding group Grams determines the full Gram. The logarithmic count
+for this allocation is at most \(L(\rho-5)+L/8\).
+Only \(1+\floor{\log L}\le L\) light groups can occur.
+With the heavy group this gives at most \(\binom{2L}L\le2^{2L}\)
+allocations. Consequently
+\begin{equation}\label{eq:small-trace}
+       \log F_d(L)<L\log(N/L)\qquad(1\le L\le4d^2).
+\end{equation}
+Using \(L\) signed unit slots gives
+\(S_N(L)\ge2^L\binom NL\ge(2N/L)^L\).
+
+For larger traces we record bounds valid also for any slot count
+\(N\) between \(H_0d\) and \(2^{10}d^3\).
+Put \(D=d(d+1)/2\le9d^2/16\). Each Gram entry has magnitude at
+most \(L\), so
+\[
+ \log F_d(L)\le D\log(3L),\qquad
+ D\log(3N)\le D(3w+15)<2wd^2 .
+\]
+We have \(N\ge16wd^2\) by \(2^{24}2^w\ge16w^3\), which holds at
+\(128\) and persists by induction. For \(4d^2\le L\le N\),
+\(L\log(2N/L)\) is concave and its endpoint values are at least
+\(3wd^2\) and \(N\), respectively. For \(L\ge N\), choose the
+first \(N-4\) entries independently from \(0,\ldots,
+\floor{\sqrt{L/N}}\), then fill the remainder by four squares.
+Thus, with \(a=\log(L/N)\ge0\),
+\begin{equation}\label{eq:padded-sphere}
+ \log S_N(L)\ge(N-4)\max(1,a/2)
+ \ge(N-4)(1/2+a/4)>D\log(3N)+Da .
+\end{equation}
+This proves the labelled comparison.
+
+\subsection{Quotienting by signs and permutations}
+Take \(w\ge32768\), retain \(H_0\) and put \(H=2^{512}H_0\).
+Then
+\[
+ d\le H_0\le d^2/32,\qquad H\le d^3,\qquad
+ \log(2H)\le4w,\qquad H\ge8w+8,
+\]
+by \(2^w\le d<2^{w+1}\) and \(2^{24}/w^2\le1/64\).
+We prove \(F_d(L)\le U_{d,H}(L)\) for every \(L\). For \(L\le H\)
+this follows since a nonzero row costs at least one.
+
+Suppose \(H<L\le wH/64\). Let \(E\) count the multisets at trace
+\(L\) with more than \(H\) nonzero rows up to sign. Put
+\(q=w/(16d)\), \(z=2^{\floor{w/2}}\), so \(zq\le1/2\).
+Give each nonzero row up to sign weight \(zq^p\), with
+\(p\) its squared norm. The sum of the weights is at most
+\[
+ z\left(1+2\sum_{j\ge1}q^{j^2}\right)^d
+ \le z(1+4q)^d\le z2^{8dq}\le2^w\le d .
+\]
+The product of \((1-zq^p)^{-1}\) over the row types therefore
+has logarithm at most \(4d\), since \(-\log(1-y)\le4y\) for
+\(0\le y\le1/2\). One may truncate to \(p\le L\). Each multiset
+counted by \(E\) contributes at least \(z^Hq^L\), whence
+\[
+ E\le 2^{L(\log(d/w)+4)-(w/2-1)H+4d}
+   \le 2^{L(\log(d/w)-20)}
+\]
+using \(24L\le(3w/8)H\) and \(H\ge d\).
+
+We need at least this many redundant orbits among the short
+competitors. Put \(s=L-4\), \(h=\ceil{s/w}\), and let
+\(\mathcal B\) consist of the orbits of \(h\)-row arrays with
+entries \(0,\pm1\) and \(s\) occupied slots. We have \(hd\ge s\),
+\(h\le2L/w\), \(h+4\le H\). An orbit has size at most \(2^h h!\),
+so
+\[
+ \log|\mathcal B|\ge s\log(2d/w)-h\log(2h)
+                  \ge L(\log(d/w)-8)
+\]
+by \(h\log(2h)\le8L\) and \(4\log(2d/w)\le L\).
+Drop zero rows. To each multiset append either four copies of
+\(e_1\) or one copy of \(2e_1\). Both maps are injective by
+multiset cancellation. Their images are disjoint since the
+original entries have magnitude at most one. Each pair produces
+the same Gram. Deleting one image thus preserves all short Gram
+images, even if distinct pairs also collide. Hence
+\[
+     F_d(L)\le U_{d,H}(L)-|\mathcal B|+E\le U_{d,H}(L).
+\]
+
+If \(wH/64<L\le4d^2\), the unit-slot estimate at height \(H\)
+loses at most \(H\log(2H)\) on passing to orbits. Thus
+\[
+ \log U_{d,H}(L)\ge L\log(H_0d/L)+513L-4wH>L\log(H_0d/L)
+\]
+and \eqref{eq:small-trace} applies. This range may be empty.
+For \(L\ge4d^2\) use only \(h=\min(H,\floor{d^2/16})\) rows,
+so \(h\ge H_0\). At \(N=hd\) we lose at most
+\(h\log(2h)\le wd^2/4\). For \(L\le N\) this is below the gap
+between \(3wd^2\) and \(2wd^2\) above. For \(L\ge N\),
+\((N-4)/2-wd^2/4>2wd^2\) and \((N-4)/4>D\), so
+\eqref{eq:padded-sphere} still suffices.
+
+Conversely, for \(d_0=4^{\floor{\log_4 d}}\) the proof in
+Section~\ref{sec:lower} at trace \(ms+d_0\) gives more distinct
+Grams than the upper estimate \eqref{eq:signed} for \emph{all}
+labelled arrays of height \(h_0=\floor{m/256}\) in dimension \(d_0\).
+Append zero columns to each Gram realization to reach \(d\).
+At height \(\floor{h_0d_0/d}\) the number of slots has not increased,
+and padding slots by zeros embeds the new sphere into the old one.
+Since \(d_0>d/4\), this proves the matching order for the labelled
+comparison and hence for orbits. Both competitor counts are
+nondecreasing in height by zero padding. This completes the proof
+of Theorem~\ref{thm:ceilings}.
+
+\subsection{Sparse rows shared between blocks}
+In a block construction as in Appendix~\ref{sec:packing}, suppose
+the rows for block \(i\) have first entries \(T_i\) in that block
+and further entries \(A_i\) on \(n\) common columns. For a competing
+factor with block columns \(X_i\) and common columns \(Y\) the
+mixed equations include \(X_i\tp Y=T_i\tp A_i\). If \(X_i\) is
+supported on \(S_i\), the right side lies row by row in the
+integral span of \(Y_{S_i}\). Testing just these spans with some
+support slack permits extensive sharing.
+
+\begin{proposition}\label{prop:sharing}
+Fix integers \(t\ge2\) and \(Q\ge8\). Take \(1\le b\le n\)
+matrices \(A_i\in\Z^{r\times n}\), \(r\ge1\), with at most
+\(k\) nonzeros per row, where \(1\le k=o(\log n)\). Put
+\[
+ E=\sum_i\norm{A_i}_F^2,\qquad
+ L=16t^4 Q^{kt(t-1)}(k+1)\ceil{\log(2n)}=n^{o(1)} .
+\]
+For all sufficiently large \(n\) one can choose a single integral
+matrix \(Y\) and row sets \(S_i\) with
+\[
+ \#\mathrm{rows}(Y)\le br/t+krL+n,\quad
+ \norm Y_F^2\le E+n,\quad |S_i|\le r+4n/Q+k^2L ,
+\]
+such that each row of \(A_i\) belongs to the integral span of
+\(Y_{S_i}\). With budget \(E\) one can cover all but at most
+\(n\) individual input rows in total.
+\end{proposition}
+
+\begin{proof}
+Choose \(M_i\subseteq\{1,\ldots,n\}\) with independent inclusion
+probabilities \(1/Q\) across all blocks and coordinates. The
+probability of some size exceeding \(4n/Q\) is at most
+\(n2^{-2n/Q}\) by \(\mathbb E2^{|M_i|}\le2^{2n/Q}\).
+We require also that for every list of \(L\) distinct block indices
+\(i_a\) paired with disjoint nonempty sets \(P_a\) of size at most
+\(k\), some \(t\) labels satisfy
+\(P_c\subseteq M_{i_a}\) for all distinct \(a,c\) among them.
+
+There are at most \(2^{(k+1)\ceil{\log(2n)}L}\) lists by padding
+each sorted set with zeros. For a fixed list greedily choose
+\(t\)-subsets of its labels meeting pairwise in at most one label.
+Each choice deletes at most \(\binom t2\binom{L-2}{t-2}\)
+possibilities, giving at least
+\[
+ \frac{\binom Lt}{\binom t2\binom{L-2}{t-2}}
+      =\frac{\binom L2}{\binom t2^2}\ge L^2/t^4
+\]
+choices. Their events are independent. Each bit tested specifies
+a block and a coordinate, determining the ordered pair of distinct
+labels by disjointness. Success probability is at least
+\(p=Q^{-kt(t-1)}\) for each choice. Thus failure for any list
+costs at most \(2^{(k+1)\ceil{\log(2n)}L-pL^2/t^4}<1/2\).
+Fix sets meeting both requirements.
+
+Include all \(n\) coordinate units in \(Y\). Keep a common set
+\(C\) of deleted coordinates, initially empty. In each pass work
+outside \(C\), discarding zero restrictions. Repeatedly choose
+\(t\) remaining rows from distinct blocks with disjoint nonempty
+supports satisfying the inclusions above. Store their sum as one
+row and remove them. Each participant recovers its restriction
+by subtracting the other entries using units on \(M_i\).
+Disjointness preserves total squared norm in this step.
+
+When no such tuple remains, choose a maximal collection of remaining
+rows in distinct blocks with disjoint nonempty supports. Its size
+is less than \(L\) by the list property. Store separately all
+remaining restrictions in its blocks, using at most \(rL\) rows,
+and enlarge \(C\) by the union of its supports. Every other
+nonzero restriction loses at least one coordinate by maximality.
+Hence at most \(k\) passes suffice and \(|C|\le k^2L\).
+Each block uses at most \(r\) associated stored rows and the units
+on \(M_i\cup C\). Deleted entries can be restored by those units.
+The grouped rows cost at most \(br/t\) positions, and only the
+coordinate units increase the energy budget.
+
+For budget \(E<n\) omit all nonzero rows and take \(Y\) empty.
+For \(E\ge n\) replace nonzero rows by zeros until the removed
+energy reaches \(n\), using at most \(n\) omissions, then apply
+the construction to the remainder.
+\end{proof}
+
+For \(b\asymp n/\log n\) and \(r\asymp n\), the height bound is
+\(br/t+o(br)\), with arbitrarily small fixed proportional support
+slack by increasing \(Q\). At the exact budget the sum of the
+dimensions lost modulo the selected spans is at most \(n=o(br)\),
+even after left multiplication by the \(T_i\tp\). The relaxation
+omits the self and mutual Gram equations for the \(X_i\), and
+also \(Y\tp Y=\sum_i A_i\tp A_i\). For instance merging
+\((1,0),(0,1)\) into \((1,1)\) preserves energy but changes the
+mixed entry. The proposition gives no compression of the full Gram.
+
 \clearpage
 \appendix
 \section{A second lower bound by sublattice packing}\label{sec:packing}
@@ -2630,7 +3849,6 @@ other entries. Since \(re<36(u+1)b\) and \(u+1\le L_{re}\), the asserted lower b
 follows, again adjusting the constant for small products.
 \end{proof}
 
-\clearpage
 \section*{Formal verification}
 The \texttt{lean/} distribution contains 43 Lean 4.34.1 source
 files with Mathlib \texttt{v4.34.1}. It checks both bounds and
@@ -2668,8 +3886,8 @@ The SHA-256 digest of \texttt{Spec.lean} recorded in
 \end{center}
 
 \texttt{EXPONENT\_SPEC.lock} records the SHA-256 digest of
-\texttt{ExponentSpec.lean}. The six new theorems belong to the
-same namespace. Theorems \texttt{signed\_count}
+\texttt{ExponentSpec.lean}. The six theorems added in version 2 belong
+to the same namespace. Theorems \texttt{signed\_count}
 and \texttt{pair\_recovery} give \eqref{eq:signed} and
 Lemma~\ref{lem:recover}. For \(d=4^t\), \texttt{power\_obstruction}
 gives the positive definite example with a binary factor containing
@@ -2681,7 +3899,11 @@ The Lean sources contain no \texttt{sorry}. The axiom reports for
 all ten declarations list only \texttt{propext}, \texttt{Classical.choice}
 and \texttt{Quot.sound}. Both kernel replays passed, including the
 fresh replay of the imported environment.
-The proofs are noncomputable. Appendix~\ref{sec:packing},
+The proofs are noncomputable. The Lean development is unchanged
+from \cite{ChenTwo}. In particular the block shear, the small-rank
+bounds in Theorem~\ref{thm:small} and the method limits in
+Theorem~\ref{thm:ceilings} lie outside its scope.
+Appendix~\ref{sec:packing},
 Theorem~\ref{thm:extreme}, the shorter pivot and thresholds
 \eqref{eq:short} and \eqref{eq:twenty}, and the obstructions of
 Section~\ref{sec:limits} lie outside the Lean certificate. The same
@@ -2701,6 +3923,18 @@ packing estimates, Examples~\ref{ex:far}, \ref{ex:ideal} and
 trace lifts. The program enumerates all decompositions for \(127\)
 quartic and \(31\) sextic subsets of unit powers. These finite
 checks supplement the proofs for unbounded parameters.
+
+For Theorem~\ref{thm:small} the program constructs the binary
+catalogue and checks the two rounds of reflections. It compiles
+\texttt{ternary\_certificate.cpp} with \texttt{g++} in C++17 mode,
+runs it once per remaining class and checks every traversal count.
+It verifies the span and fifth-position conditions, the fourteen-row
+control and the numerical cases in the projection proof.
+Other tests cover the shear identity, the Schur complement, dyadic
+charges, trace counts, disjoint orbit collisions and sparse sharing.
+The genus theorems are invoked from the literature. The induction
+over arbitrary powers of three and the asymptotic estimates are
+proved in the text.
 
 \subsection*{Use of generative AI}
 The author used generative AI tools for mathematical exploration,
@@ -2746,6 +3980,12 @@ S. Chen, \emph{Quadratic Waring bounds, primitive lattice embeddings,
 and higher even powers}, earlier version of this paper, December 2026.
 Zenodo, version 1.0.0, \DOI{10.5281/zenodo.25392547}.
 \href{https://hexagonmath.org/2612.03979v1}{Hexagon 2612.03979v1}.
+
+\bibitem{ChenTwo}
+S. Chen, \emph{The growth exponent of the quadratic Waring function
+and extremal Pythagoras numbers of totally real orders},
+December 19, 2026. Zenodo, version 2.0.0,
+\DOI{10.5281/zenodo.25395771}.
 
 \bibitem{CS}
 J. H. Conway and N. J. A. Sloane,
