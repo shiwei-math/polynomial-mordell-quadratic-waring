@@ -8,7 +8,7 @@ Version 3.0.0 &middot; Manuscript dated December 20, 2026 &middot; [MIT license]
 
 [Paper](main.pdf) &middot; [LaTeX source](main.tex) &middot; [Exact certificates](verify_certificates.py) &middot; [Ternary search](ternary_certificate.cpp) &middot; [Lean scope](lean/LEAN_SCOPE.md) &middot; [Citation](CITATION.cff)
 
-[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) &middot; [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) &middot; [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) &middot; [Hexagon v1](https://hexagonmath.org/2612.03979v1)
+[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) &middot; [Zenodo v3, 10.5281/zenodo.25424249](https://doi.org/10.5281/zenodo.25424249) &middot; [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) &middot; [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) &middot; [Hexagon v1](https://hexagonmath.org/2612.03979v1)
 
 ## Main results
 

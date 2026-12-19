@@ -12,7 +12,7 @@ authors:
     orcid: "https://orcid.org/0009-0001-2523-700X"
 date-released: "2026-12-20"
 license: MIT
-doi: "10.5281/zenodo.25392546"
+doi: "10.5281/zenodo.25424249"
 keywords:
   - quadratic Waring problem
   - integral bilinear forms
@@ -34,8 +34,8 @@ preferred-citation:
   year: 2026
   month: 12
   version: "3.0.0"
-  doi: "10.5281/zenodo.25392546"
-  notes: "Manuscript dated December 20, 2026 (v3.0.0). The DOI identifies the Zenodo concept across versions."
+  doi: "10.5281/zenodo.25424249"
+  notes: "Manuscript dated December 20, 2026 (v3.0.0, DOI 10.5281/zenodo.25424249; Zenodo concept DOI 10.5281/zenodo.25392546)."
 references:
   - type: unpublished
     title: "The growth exponent of the quadratic Waring function and extremal Pythagoras numbers of totally real orders"
