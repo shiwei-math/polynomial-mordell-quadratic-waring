@@ -74,12 +74,12 @@ number of variables. We also obtain primitive embeddings in
 \(m\ge4\), the greatest length of a sum of integral linear
 \(m\)-th powers at height at most \(H\) has order \(\log(2H)\).
 
-The unchanged 29-file Lean 4.34.1 development checks the Waring
-upper bound, the lower bound for the Conway--Sloane function
-\(\phi\), and the earlier \(20d\) embedding at quartic minimum.
-The length lower bounds, exponent, extremal results and improved
-embedding thresholds have proofs in the text, with separate exact
-finite checks.
+Lean 4.34.1 checks both Waring bounds and the growth exponent,
+including the signed count and the recovery of subsets. It also
+checks the lower bound for the Conway--Sloane function \(\phi\)
+and the earlier \(20d\) embedding at quartic minimum. The extremal
+results and improved embedding thresholds have proofs in the text
+with separate exact finite checks.
 \end{abstract}
 \maketitle
 
@@ -269,12 +269,13 @@ admitting a classical universal ternary form are exactly
 We make no claim on universal rank.
 
 \subsection{Scope of verification}
-The unchanged 29 Lean 4.34.1 source files from \cite{Chen} check the
-upper bound in Theorem~\ref{thm:waring}, the Conway--Sloane lower
-bound \eqref{eq:phi} and the original embedding theorem, including
-\(20d\) coordinates at quartic squared minimum. The proofs of
-\eqref{eq:growth}, the exponent, Theorem~\ref{thm:extreme}, the
-sharper \(20d\) thresholds and the obstructions are analytic.
+The Lean 4.34.1 development extends \cite{Chen} to check both bounds
+in Theorem~\ref{thm:waring} and the limit. It includes the positive
+definite examples with a binary factor containing an identity block.
+It also checks the Conway--Sloane bound \eqref{eq:phi} and the original
+embedding theorem, including \(20d\) coordinates at quartic squared
+minimum. Theorem~\ref{thm:extreme}, the sharper \(20d\) thresholds
+and the obstructions have analytic proofs.
 The companion program \texttt{verify\_certificates.py} checks finite
 instances by exact arithmetic. The formal verification section lists the
 checked statements.
@@ -2631,15 +2632,15 @@ follows, again adjusting the constant for small products.
 
 \clearpage
 \section*{Formal verification}
-The unchanged \texttt{lean/} distribution contains 29 Lean
-4.34.1 source files with Mathlib \texttt{v4.34.1}.
-It checks \(g_{\Z}(d)\le4096d^2L_d\), the strict lower bound
+The \texttt{lean/} distribution contains 43 Lean 4.34.1 source
+files with Mathlib \texttt{v4.34.1}. It checks both bounds and
+the limit in Theorem~\ref{thm:waring}, the strict lower bound
 \eqref{eq:phi} for \(\phi(s)\) and Theorem~\ref{thm:embed} for
 \eqref{eq:table}, including the original \(20d\) embedding at
 quartic squared minimum and cubic multiplier. In particular,
 \texttt{gZ\_bound} and \texttt{phi\_lower\_bound} give numerical
 statements about least values. The four declarations checked against
-the locked propositions are
+the original locked propositions are
 \begin{center}
 \small\begin{tabular}{l}
 \texttt{MordellWaring.mordell\_waring\_poly}\\
@@ -2665,18 +2666,27 @@ The SHA-256 digest of \texttt{Spec.lean} recorded in
 \begin{center}
 \small\texttt{037f4ca23b71d54d773c02d66b0fa5d8afb93a2e072d83bdf77b37d85ae9581f}
 \end{center}
-The Lean sources contain no \texttt{sorry}. The recorded axiom
-reports for the four declarations list only \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}.
-The proofs are noncomputable. The length lower bounds, including
-Appendix~\ref{sec:packing}, the growth exponent in
-Theorem~\ref{thm:waring}, Theorem~\ref{thm:extreme}, the shorter
-pivot and thresholds \eqref{eq:short} and \eqref{eq:twenty}, and
-the obstructions of Section~\ref{sec:limits} are proved in the text
-and lie outside the Lean certificate. The same applies to the bit
-bound in Section~\ref{sec:bits}, numerical examples, integral lifts
-and higher powers. The section and theorem numbers in the archived
-Lean guide refer to \cite{Chen}.
+
+\texttt{EXPONENT\_SPEC.lock} records the SHA-256 digest of
+\texttt{ExponentSpec.lean}. The six new theorems belong to the
+same namespace. Theorems \texttt{signed\_count}
+and \texttt{pair\_recovery} give \eqref{eq:signed} and
+Lemma~\ref{lem:recover}. For \(d=4^t\), \texttt{power\_obstruction}
+gives the positive definite example with a binary factor containing
+an identity block. Orthogonal padding gives \texttt{gram\_lower\_bound}
+in every dimension \(d\ge4^{1024}\). Theorems \texttt{gZ\_lower\_bound}
+and \texttt{growth\_exponent} give \eqref{eq:growth} and the limit.
+
+The Lean sources contain no \texttt{sorry}. The axiom reports for
+all ten declarations list only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. Both kernel replays passed, including the
+fresh replay of the imported environment.
+The proofs are noncomputable. Appendix~\ref{sec:packing},
+Theorem~\ref{thm:extreme}, the shorter pivot and thresholds
+\eqref{eq:short} and \eqref{eq:twenty}, and the obstructions of
+Section~\ref{sec:limits} lie outside the Lean certificate. The same
+applies to the bit bound in Section~\ref{sec:bits}, numerical
+examples, integral lifts and higher powers.
 
 \subsection*{Code availability}
 The companion file \texttt{verify\_certificates.py} uses the Python

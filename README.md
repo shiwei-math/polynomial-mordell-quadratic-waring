@@ -4,16 +4,16 @@
 Nanjing Tech University, Nanjing 211816, China<br>
 [zabc@njtech.edu.cn](mailto:zabc@njtech.edu.cn)
 
-Version 2.0.0 · Manuscript dated December 19, 2026 · [MIT license](LICENSE)
+Version 2.0.0 &middot; Manuscript dated December 19, 2026 &middot; [MIT license](LICENSE)
 
-[Paper](main.pdf) · [LaTeX source](main.tex) · [Exact certificates](verify_certificates.py) · [Lean scope](lean/LEAN_SCOPE.md) · [Citation](CITATION.cff)
+[Paper](main.pdf) &middot; [LaTeX source](main.tex) &middot; [Exact certificates](verify_certificates.py) &middot; [Lean scope](lean/LEAN_SCOPE.md) &middot; [Citation](CITATION.cff)
 
-[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) · [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) · [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) · [Hexagon v1](https://hexagonmath.org/2612.03979v1)
+[Zenodo concept DOI, 10.5281/zenodo.25392546](https://doi.org/10.5281/zenodo.25392546) &middot; [Zenodo v2, 10.5281/zenodo.25395771](https://doi.org/10.5281/zenodo.25395771) &middot; [Zenodo v1, 10.5281/zenodo.25392547](https://doi.org/10.5281/zenodo.25392547) &middot; [Hexagon v1](https://hexagonmath.org/2612.03979v1)
 
 ## Main results
 
 **COMPLETE PROOF** in the manuscript. The Lean certificate covers the
-specific upper bounds and consequences listed below.
+two bounds and the limit in Theorem 1, along with the other results listed below.
 
 ### The quadratic Waring function
 
@@ -77,14 +77,14 @@ The hard integral input may depend on $R$.
 
 The earlier manuscript was *Quadratic Waring bounds, primitive lattice
 embeddings, and higher even powers*. This version retains its four main
-theorems. The section and theorem numbers in the unchanged Lean guide
-refer to that earlier text.
+theorems. The Lean guide now covers both bounds and the exponent in
+Theorem 1 of this version.
 
 | Version 1 | Version 2 | Scope |
 | --- | --- | --- |
 | Theorem 1 | Theorem 1 and Proposition 7.1 | Integer compression by rank and ordered Hermitian pairings in the additive span on rationally free modules. Theorem 1 adds the length lower bound and the exponent. |
 | Order bound in Theorem 1 | Theorem 2 and Appendix A | Sharp degree maximum, cyclic realizations, specialization in fixed fields and uniform lower bounds. |
-| Theorem 2 | Theorem 3 | Both original parameter choices and the strict Conway–Sloane bound remain. A shorter pivot improves the thresholds for a fixed row count. |
+| Theorem 2 | Theorem 3 | Both original parameter choices and the strict Conway&ndash;Sloane bound remain. A shorter pivot improves the thresholds for a fixed row count. |
 | Section 4 | Section 6 | The unimodular examples and kernel bound are retained. The new arguments distinguish a restriction on rounding from nonrepresentability. |
 | Theorem 3 | Theorem 4 | Split Hermitian representations on projective modules and primitive embeddings into orthogonal copies of a fixed lattice, under the stated size and congruence hypotheses. |
 | Theorem 4 | Theorem 5 | Unique binary decompositions from powers of $4+\sqrt{15}$. For fixed $d\ge2$ and even $m\ge4$ the largest length at height at most $H$ is $\Theta_{m,d}(\log(2H))$ for both height conventions. |
@@ -142,11 +142,11 @@ It prints all 59 groups only after the assertions pass. This includes all
 | Paper | Selected checks |
 | --- | --- |
 | Section 2 | Truncated moments, 28,673 intersection sizes, 14,337 near copies, clique multiplicities and exhaustive signed factors on three trace spheres |
-| Sections 3–4 | 4,635 original parameter cases, 4,000 rank comparisons, 7,210 shorter-pivot parameter cases, 54,081 parity trials, two complete rounding examples, singular pullbacks and rank descent |
+| Sections 3&ndash;4 | 4,635 original parameter cases, 4,000 rank comparisons, 7,210 shorter-pivot parameter cases, 54,081 parity trials, two complete rounding examples, singular pullbacks and rank descent |
 | Section 5 | Fixed-field examples and direct Gauss sums in degrees 3, 4 and 6. Independent Jacobi sums and period trace forms in degrees 4, 6, 8, 9 and 12 include 48 degree-nine valuations that distinguish an index from its inverse |
 | Section 5 and Appendix A | 1,511 Fourier systems, the collapsed-phase obstruction, tensor minima, half-integral trace costs and visible bilinear coefficients |
 | Section 6 | Kernel determinants, code incidences, 717 integral matrices in an operator ball, even diagonals and strict volume gaps |
-| Sections 7–9 | Ordered quaternion products, a nonprincipal ideal, diagonal obstructions and two full lifts modulo six |
+| Sections 7&ndash;9 | Ordered quaternion products, a nonprincipal ideal, diagonal obstructions and two full lifts modulo six |
 | Section 10 | Unit powers, quartic moment collisions, exhaustive decompositions for 127 quartic and 31 sextic subsets, integer support reduction |
 
 The failure cases produce no case table.
@@ -162,21 +162,26 @@ The failure cases produce no case table.
 
 ## Lean formalization
 
-[Scope and build instructions](lean/LEAN_SCOPE.md) · [Specification](lean/MordellWaring/Spec.lean) · [Main declarations](lean/MordellWaring/Main.lean) · [Axiom checks](lean/MordellWaring/CheckAxioms.lean)
+[Scope and build instructions](lean/LEAN_SCOPE.md) &middot; [Specification](lean/MordellWaring/Spec.lean) &middot; [Main declarations](lean/MordellWaring/Main.lean) &middot; [Axiom checks](lean/MordellWaring/CheckAxioms.lean)
 
-The 29 Lean source files, build configuration and [specification lock](lean/SPEC.lock)
-are unchanged from version 1. Lean 4.34.1 and Mathlib `v4.34.1` check
+The 43 source files use Lean 4.34.1 and Mathlib `v4.34.1`. The original
+[specification lock](lean/SPEC.lock) is unchanged. A separate
+[lock](lean/EXPONENT_SPEC.lock) covers the new
+[statements](lean/MordellWaring/ExponentSpec.lean). The certificate checks
 
-- the upper bound $4096d^2L_d$ in Theorem 1 and the actual-rank version,
+- the signed integral count and pair-incidence recovery lemma in Section 2,
+- both bounds in Theorem 1, the actual-rank upper bound, the positive
+  definite examples with a binary factor containing an identity block,
+  and the exact growth exponent $2$,
 - the two original choices in Theorem 3, including $20d$ rows at
   quartic squared minimum and cubic multiplier,
 - the strict lower bound $\phi(s)>\sqrt{s/L_s}/64$,
 - the matrix, scalar and module compression results described in the Lean guide.
 
-The length lower bounds, exponent, Theorem 2, the shorter pivots and
-their improved thresholds, Section 6 and Appendix A have analytic
-proofs with exact finite checks. They lie outside the Lean certificate,
-as do the bit bound, Theorems 4 and 5, and the numerical examples.
+Theorem 2, the shorter pivots and their improved thresholds, Section 6
+and the independent packing argument of Appendix A have analytic proofs
+with exact finite checks. They lie outside the Lean certificate, as do
+the bit bound, Theorems 4 and 5, and the numerical examples.
 
 The SHA-256 recorded in `lean/SPEC.lock` for `MordellWaring/Spec.lean` is
 
@@ -187,11 +192,15 @@ The SHA-256 recorded in `lean/SPEC.lock` for `MordellWaring/Spec.lean` is
 The SHA-256 of the lock file itself is
 `d6b36e143902477e0affad6e1e97a4ab63380a4c22863846074cbf44d2abe741`.
 
-The four principal declarations are `mordell_waring_poly`,
+The original declarations are `mordell_waring_poly`,
 `short_dual_primitive_embedding`, `large_minimum_and_scaling_embedding`
-and `order_pythagoras_poly`. The recorded axiom reports list only
-`propext`, `Classical.choice` and `Quot.sound`.
-To reproduce the original build on Windows, copy the Lean distribution
+and `order_pythagoras_poly`. The six new ones are `signed_count`,
+`pair_recovery`, `power_obstruction`, `gram_lower_bound`,
+`gZ_lower_bound` and `growth_exponent`. All ten checked types match
+their locked statements. The 51 selected axiom reports list only
+`propext`, `Classical.choice` and `Quot.sound`. Both kernel replays passed.
+
+To reproduce the build on Windows, copy the Lean distribution
 to an ASCII-only path with Git and Elan installed. In that copy run
 
 ~~~powershell
@@ -200,7 +209,8 @@ to an ASCII-only path with Git and Elan installed. In that copy run
 
 The script obtains the Mathlib cache, builds the project, checks the
 locked statements and axiom reports, and runs the ordinary and fresh
-kernel replays.
+kernel replays. The [build guide](lean/LEAN_SCOPE.md) also gives the
+separate digest check for `ExponentSpec.lean`.
 
 ## Paper and integrity
 

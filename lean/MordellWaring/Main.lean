@@ -1,6 +1,7 @@
 import MordellWaring.Projection
 import MordellWaring.OrderForms
 import MordellWaring.ParameterFormulas
+import MordellWaring.GrowthExponent
 
 /-! Headline results. Each declaration below also typechecks against its
 corresponding independently frozen proposition in MordellWaring.Spec. -/
